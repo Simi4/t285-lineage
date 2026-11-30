@@ -43,4 +43,12 @@ fi
 # Camera: fix the prebuilt HAL's gralloc field offset (see camfix/README.md). Verifies md5s.
 python3 "$KIT/camfix/patch-camera-hal.py" vendor/samsung/gtexslte/proprietary/lib/hw/camera.sc8830.so || fail=1
 
+# TWRP builds (RECOVERY_VARIANT=twrp): healthd/charger must also see the TWRP minui headers
+# (same fix as smt285/android_vendor_cm "fix RECOVERY_VARIANT var").
+CH=vendor/cm/charger/Android.mk
+if [ -f $CH ] && ! grep -q 'bootable/recovery-$(RECOVERY_VARIANT)' $CH; then
+  sed -i 's#^    bootable/recovery$#    bootable/recovery \\\n    bootable/recovery-$(RECOVERY_VARIANT)#' $CH
+  git -C vendor/cm "${GIT_ID[@]}" commit -qam "charger: include RECOVERY_VARIANT recovery headers" && echo "+ vendor/cm charger include for TWRP"
+fi
+
 exit $fail

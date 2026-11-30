@@ -4,6 +4,7 @@
 #   ./run.sh sync             repo init (pinned manifest, default.xml) + sync into ./src
 #   ./run.sh patches          apply framework patches + camera HAL fix
 #   ./run.sh build [tag]      full build -> dist/<tag>/ (boot.img, system.img, Odin tar, TWRP zip)
+#   ./run.sh twrp             TWRP recovery -> dist/twrp/ (recovery.img, Odin tar)
 #   ./run.sh exec 'CMD'       run a command in the container (cwd /src)
 #   ./run.sh shell            interactive shell
 #   ./run.sh usb 'CMD'        run CMD as root with USB access (heimdall), cwd dist/
@@ -31,8 +32,9 @@ case "$1" in
              && cd external/chromium-webview/prebuilt/arm && git lfs pull' ;;
   patches) d "${RUN[@]}" $IMG bash /scripts/apply-patches.sh ;;
   build)   shift; d "${RUN[@]}" -e JOBS="${JOBS:-10}" $IMG bash /scripts/build.sh "$@" ;;
+  twrp)    d "${RUN[@]}" -e JOBS="${JOBS:-10}" $IMG bash /scripts/build-twrp.sh ;;
   exec)    shift; d "${RUN[@]}" $IMG bash -c "$*" ;;
   shell)   d "${RUN[@]}" -it $IMG bash ;;
   usb)     shift; d run --rm --privileged -v /dev/bus/usb:/dev/bus/usb -v "$ROOT/dist:/dist" -w /dist $IMG sudo bash -c "$*" ;;
-  *) echo "usage: $0 image|sync|patches|build [tag]|exec 'CMD'|shell|usb 'CMD'"; exit 1 ;;
+  *) echo "usage: $0 image|sync|patches|build [tag]|twrp|exec 'CMD'|shell|usb 'CMD'"; exit 1 ;;
 esac

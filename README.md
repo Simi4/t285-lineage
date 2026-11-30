@@ -33,6 +33,9 @@ model; not the Wi-Fi-only SM-T280). It starts from the smt285 / jedld device tre
   opening; it is binary-patched at build time ([camfix/](camfix/README.md)). The camera app is
   **Snap** (Camera1 API), because AOSP Camera2 cannot see the front camera on this HAL1 device.
 - **Speed** — framework and system apps are AOT-compiled (dexpreopt).
+- **TWRP 3.1.1 recovery** (optional, separate download) — install the `-TWRP.zip` updates and GApps,
+  make backups (including the modem and NV/IMEI partitions), ADB sideload, file manager. Built from
+  TeamWin's android-7.1 source with this device tree; tested on hardware.
 - **No phone-home** — no OTA server; the LineageOS Updater is removed. New builds appear as
   [GitHub releases](../../releases).
 
@@ -55,11 +58,15 @@ model; not the Wi-Fi-only SM-T280). It starts from the smt285 / jedld device tre
 
 ## Install
 
-See **[FLASHING.md](FLASHING.md)** (Odin or Heimdall, data wipe, fallback, back to stock).
+See **[FLASHING.md](FLASHING.md)** (Odin or Heimdall, data wipe, fallback, TWRP, GApps, back to stock).
 Two packages per release:
 
 - `…-cve-kernel` — recommended.
 - `…-orig-kernel` — same system, kernel without the CVE backports (fallback if the other misbehaves).
+- `twrp-3.1.1-…-gtexslte.tar.md5` / `.img` — TWRP recovery (optional).
+
+**Google apps:** not included. Play services still supports Android 7.0+ (as of mid 2026), so
+OpenGApps **arm / 7.1 / pico** can be flashed with TWRP — see FLASHING.md.
 
 Coming from stock, another ROM, or a build signed with different keys requires a data wipe.
 
@@ -73,6 +80,7 @@ git clone https://github.com/t-shock/t285-lineage && cd t285-lineage
 ./run.sh sync             # pinned sources from default.xml into ./src  (~35 GB)
 ./run.sh patches          # framework patches + camera HAL fix (idempotent)
 ./run.sh build cve-kernel # -> dist/cve-kernel/  (Odin tar, TWRP zip, images, SHA256SUMS)
+./run.sh twrp             # -> dist/twrp/  TWRP recovery (separate out-twrp/ dir)
 ```
 
 - Signing: put your own `releasekey/platform/shared/media/cyngn-app/cyngn-priv-app` `.pk8` +
@@ -91,6 +99,7 @@ git clone https://github.com/t-shock/t285-lineage && cd t285-lineage
 | [t-shock/kernel_samsung_gtexslte](https://github.com/t-shock/kernel_samsung_gtexslte) | `t285-cve-chglimit`, `t285-orig-chglimit` | kernel (GPL source of the released kernels) |
 | [smt285/vendor_samsung_gtexslte](https://github.com/smt285/vendor_samsung_gtexslte) | `android-7.1` | proprietary blobs (unchanged; not redistributed here) |
 | [smt285/hardware_sprd](https://github.com/smt285/hardware_sprd), [android_patches](https://github.com/smt285/android_patches), [degas-mkbootimg](https://github.com/smt285/degas-mkbootimg) | | unchanged |
+| [TeamWin/android_bootable_recovery](https://github.com/TeamWin/android_bootable_recovery/tree/android-7.1) | `android-7.1` | TWRP 3.1.1 source |
 | [LineageOS](https://github.com/LineageOS/android/tree/cm-14.1) | `cm-14.1` | everything else |
 
 ## Credits
@@ -99,6 +108,7 @@ git clone https://github.com/t-shock/t285-lineage && cd t285-lineage
 - **steadfasterX / smt285** — device, kernel and vendor trees, framework patches, diOS / /e/.
 - **LineageOS** — cm-14.1 and its ongoing security backports.
 - **AXP.OS / DivestOS (Divested Computing Group)** — kernel CVE patch database and cve_checker.
+- **TeamWin** — TWRP.
 
 ## License
 

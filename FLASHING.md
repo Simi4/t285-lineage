@@ -46,8 +46,30 @@ Hold **Vol Down + Home + Power** until the screen turns off, then immediately ho
 
 First boot takes a few minutes; later boots are ~45 s.
 
+## Optional: TWRP recovery
+Download `twrp-3.1.1-…-gtexslte.tar.md5` from the release.
+- **Odin:** Download mode → **AP** slot → the TWRP `.tar.md5` → Start.
+- **Heimdall:** `heimdall flash --RECOVERY twrp-3.1.1-…-gtexslte.img`
+- Enter TWRP: power off, then hold **Vol Up + Home + Power** (or `adb reboot recovery`).
+- First thing to do in TWRP: **Backup → Modem + all "NV" entries** and copy the backup to your PC.
+  They hold your IMEI/radio calibration; restore them only to this same tablet.
+- The ROM does not overwrite TWRP.
+
+## Optional: Google apps (GApps)
+GApps are not included. Play services still supports Android 7.0+ (as of mid 2026).
+1. Download **OpenGApps → arm → 7.1 → pico** (SourceForge `opengapps/arm`, newest 7.1 build) and
+   check it against the `.md5` next to it.
+2. TWRP → **Install** → the GApps zip.
+3. GApps should be installed **before the first boot** of a fresh install. If LineageOS was already
+   set up without them: TWRP → **Wipe → Factory reset** after installing GApps (this erases apps and
+   settings; internal storage stays), then reboot.
+4. After a ROM update via the `-TWRP.zip`, GApps survive (addon.d) — no need to reflash them.
+
 ## Updating
-Flash the new release the same way (steps 1–2), no wipe. There is no OTA server; watch the releases page.
+- **With TWRP:** TWRP → Install → the new `…-cve-kernel-TWRP.zip` → reboot. No wipe.
+- **Without TWRP:** flash the new `.tar.md5` the same way (steps 1–2), no wipe.
+
+There is no OTA server; watch the releases page.
 
 ## If something goes wrong
 - Stuck at the logo > 10 min, or Wi-Fi/LTE misbehave → flash the `orig-kernel` package (no wipe) and
