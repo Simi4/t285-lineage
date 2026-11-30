@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SM-T285 (gtexslte) LineageOS 14.1 local manifest, for building on top of the *latest*
+     LineageOS cm-14.1 (`repo init -u https://github.com/LineageOS/android -b cm-14.1`).
+     For the exact release sources use default.xml (pinned) instead. -->
+<manifest>
+  <remote name="smt285" fetch="https://github.com/smt285/" revision="cm-14.1" />
+  <remote name="t285" fetch="https://github.com/t-shock/" />
+
+  <!-- 32-bit ARM tablet: only the arm webview prebuilt is needed (all are Git LFS) -->
+  <remove-project name="LineageOS/android_external_chromium-webview_prebuilt_arm64" />
+  <remove-project name="LineageOS/android_external_chromium-webview_prebuilt_x86" />
+  <remove-project name="LineageOS/android_external_chromium-webview_prebuilt_x86_64" />
+
+  <!-- device + kernel: t-shock forks of the smt285 trees (CVE backports, charge limit, fixes) -->
+  <project name="device_samsung_gtexslte" path="device/samsung/gtexslte" remote="t285" revision="lineage-14.1-t285" />
+  <project name="kernel_samsung_gtexslte" path="kernel/samsung/gtexslte" remote="t285" revision="t285-cve-chglimit" />
+  <!-- unchanged smt285 trees -->
+  <project name="vendor_samsung_gtexslte" path="vendor/samsung/gtexslte" remote="smt285" revision="android-7.1" />
+  <project name="degas-mkbootimg" path="external/degas-mkbootimg" remote="smt285" revision="galaxy_tab_a_smt285" />
+  <project name="hardware_sprd" path="hardware/sprd" remote="smt285" revision="cm-14.1" />
+  <project name="android_patches" path="external/android_patches" remote="smt285" revision="lineage-14.1" />
+  <!-- cm.dependencies points at the dead CyanogenMod org; use the LineageOS copy -->
+  <project name="LineageOS/android_external_stlport" path="external/stlport" remote="github" revision="cm-14.1" />
+</manifest>

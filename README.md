@@ -1,0 +1,107 @@
+# LineageOS 14.1 (Android 7.1.2) for the Galaxy Tab A 7.0 LTE 2016 — SM-T285 (`gtexslte`)
+
+An up-to-date, unofficial LineageOS 14.1 build for the **SM-T285** (the Spreadtrum SC9830 LTE
+model; not the Wi-Fi-only SM-T280). It starts from the smt285 / jedld device trees and carries
+2026 security backports, a CVE-patched kernel, a camera fix and a user charge limit.
+
+> **Status: beta.** Built and tested on one SM-T285 (EUR, bootloader T285XXS0ARJ2).
+> Not yet confirmed: **SIM / LTE / calls**, GPS fix, and the final `orig-kernel` fallback package.
+
+## Why this build
+
+| | this build | smt285 LOS 14.1 / diOS / /e/ | jedld LOS 14.1 | chunbug LOS 19.1 (A12) |
+|---|---|---|---|---|
+| Last update | Nov 2026 | 2021 (deprecated) | 2017–18 (alpha) | Nov 2026 (source only) |
+| Android framework fixes | LineageOS cm-14.1 backports merged up to Oct 2026 | ~mid 2021 | 2018 | A12 |
+| Kernel CVE backports | +727 CVEs (AXP.OS) | – | – | – |
+| Camera | ✅ both, fixed HAL | ? | ? | ❌ disabled |
+| SIM / LTE | stack present, untested | reported working | reported working | ❌ removed |
+| Smoothness | 7.1, apps pre-compiled | 7.1 | 7.1 | very janky (author's numbers) |
+
+## What works (tested on hardware)
+
+- Boots in ~45 s; Wi-Fi; audio; accelerometer / auto-rotate; both cameras (Snap app);
+  USB/MTP/adb; charge limit (kernel side + app).
+- Untested: SIM/LTE/calls/SMS, GPS fix, Bluetooth audio, video recording quality.
+
+## Extras
+
+- **Charge limit** — *Charge limit* app (launcher, also **Settings → Device**, plus a Quick Settings
+  tile). Pick 40–95 %: charging pauses there while the tablet keeps running from the charger and
+  resumes 5 % lower. Off by default; survives reboots; not applied while charging powered-off.
+- **Camera fix** — the prebuilt camera HAL read the wrong gralloc field and crashed ~1 s after
+  opening; it is binary-patched at build time ([camfix/](camfix/README.md)). The camera app is
+  **Snap** (Camera1 API), because AOSP Camera2 cannot see the front camera on this HAL1 device.
+- **Speed** — framework and system apps are AOT-compiled (dexpreopt).
+- **No phone-home** — no OTA server; the LineageOS Updater is removed. New builds appear as
+  [GitHub releases](../../releases).
+
+## Security notes (read these)
+
+- **Settings shows security patch `2021-06-05`.** LineageOS stopped bumping that label, but
+  cm-14.1 kept receiving backported fixes (framework fixes authored up to Sep 2025, merged up to
+  Oct 2026). No single date is accurate, so the label is left as is.
+- **Kernel**: Linux 3.10.107 + 727 CVE backports from
+  [AXP.OS kernel_patches](https://codeberg.org/AXP-OS/kernel_patches). 14 more could not be used
+  (they need newer kernel APIs): [kernel-cve/drop-list.txt](kernel-cve/drop-list.txt).
+- **Bluetooth** uses the device's prebuilt stack (~2018–2020) and does not get the new BT fixes.
+  Keep Bluetooth off when you are not using it.
+- **SELinux is permissive** (inherited from the device tree; its policy was never finished).
+- Bootloader and modem firmware come from Samsung's last stock release; flash the latest stock
+  firmware for your region before installing (see [FLASHING.md](FLASHING.md)).
+- Release builds are signed with private release keys (not the public AOSP test-keys).
+- `userdebug` build: adb root is available but **off by default** (Developer options → Root access).
+- WebView is Chromium 119 — the last version that supports Android 7.
+
+## Install
+
+See **[FLASHING.md](FLASHING.md)** (Odin or Heimdall, data wipe, fallback, back to stock).
+Two packages per release:
+
+- `…-cve-kernel` — recommended.
+- `…-orig-kernel` — same system, kernel without the CVE backports (fallback if the other misbehaves).
+
+Coming from stock, another ROM, or a build signed with different keys requires a data wipe.
+
+## Build it yourself
+
+Needs Linux, Docker, ~150 GB disk, 16 GB+ RAM.
+
+```sh
+git clone https://github.com/t-shock/t285-lineage && cd t285-lineage
+./run.sh image            # Ubuntu 20.04 build container (Java 8, python2, heimdall)
+./run.sh sync             # pinned sources from default.xml into ./src  (~35 GB)
+./run.sh patches          # framework patches + camera HAL fix (idempotent)
+./run.sh build cve-kernel # -> dist/cve-kernel/  (Odin tar, TWRP zip, images, SHA256SUMS)
+```
+
+- Signing: put your own `releasekey/platform/shared/media/cyngn-app/cyngn-priv-app` `.pk8` +
+  `.x509.pem` in `./keys/` (AOSP `development/tools/make_key`). Without them the build uses the
+  public test-keys and says so.
+- Fallback kernel: `git -C src/kernel/samsung/gtexslte checkout t285-orig-chglimit` then
+  `./run.sh build orig-kernel`.
+- `local_manifests/gtexslte.xml` builds on top of the *latest* LineageOS cm-14.1 instead of the
+  pinned snapshot.
+
+## Sources
+
+| Repo | Branch | What |
+|---|---|---|
+| [t-shock/device_samsung_gtexslte](https://github.com/t-shock/device_samsung_gtexslte) | `lineage-14.1-t285` | device tree (fork of smt285) |
+| [t-shock/kernel_samsung_gtexslte](https://github.com/t-shock/kernel_samsung_gtexslte) | `t285-cve-chglimit`, `t285-orig-chglimit` | kernel (GPL source of the released kernels) |
+| [smt285/vendor_samsung_gtexslte](https://github.com/smt285/vendor_samsung_gtexslte) | `android-7.1` | proprietary blobs (unchanged; not redistributed here) |
+| [smt285/hardware_sprd](https://github.com/smt285/hardware_sprd), [android_patches](https://github.com/smt285/android_patches), [degas-mkbootimg](https://github.com/smt285/degas-mkbootimg) | | unchanged |
+| [LineageOS](https://github.com/LineageOS/android/tree/cm-14.1) | `cm-14.1` | everything else |
+
+## Credits
+
+- **jedld** (Joseph Emmanuel Dayo) — original SM-T285 device tree and LineageOS 14.1 bring-up.
+- **steadfasterX / smt285** — device, kernel and vendor trees, framework patches, diOS / /e/.
+- **LineageOS** — cm-14.1 and its ongoing security backports.
+- **AXP.OS / DivestOS (Divested Computing Group)** — kernel CVE patch database and cve_checker.
+
+## License
+
+Scripts and the ChargeLimit app: Apache-2.0 ([LICENSE](LICENSE)). Kernel: GPL-2.0 (see the kernel
+fork). Samsung/Spreadtrum proprietary files are not part of this repository; release images contain
+them as every ROM for this device does. Not affiliated with Samsung or LineageOS.

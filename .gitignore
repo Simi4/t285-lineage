@@ -1,0 +1,19 @@
+# Allowlist: only the build kit is tracked. Never commit src/, dist/, keys/, logs (device serial), blobs.
+/*
+!/.gitignore
+!/README.md
+!/FLASHING.md
+!/LICENSE
+!/default.xml
+!/run.sh
+!/docker/
+!/scripts/
+!/local_manifests/
+!/camfix/
+/camfix/*
+!/camfix/patch-camera-hal.py
+!/camfix/README.md
+!/kernel-cve/
+/kernel-cve/*
+!/kernel-cve/drop-list.txt
+!/kernel-cve/applied-cves.txt
