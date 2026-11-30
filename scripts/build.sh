@@ -9,9 +9,11 @@ ccache -M 40G >/dev/null
 
 # Private release keys: <kit>/keys/{releasekey,platform,shared,media,cyngn-app,cyngn-priv-app}.{pk8,x509.pem}
 # The device tree signs with vendor/t285-keys when it exists, else with the public test-keys.
-if [ -f "$KIT/keys/releasekey.x509.pem" ]; then ln -sfn "$KIT/keys" vendor/t285-keys; KEYS=release-keys
+if [ -f "$KIT/keys/releasekey.x509.pem" ]; then ln -sfn "$KIT/keys" vendor/t285-keys; KEYS=dev-keys   # Android 7 tags builds signed with own keys "dev-keys"
+  # sepolicy keys.conf maps @RELEASE to $DEFAULT_SYSTEM_DEV_CERTIFICATE/testkey: same cert as releasekey
+  for e in pk8 x509.pem; do [ -e "$KIT/keys/testkey.$e" ] || ln -s "releasekey.$e" "$KIT/keys/testkey.$e"; done
 else rm -f vendor/t285-keys; KEYS=test-keys; fi
-echo "== signing with $KEYS"
+echo "== signing: $KEYS ($( [ $KEYS = dev-keys ] && echo private keys || echo PUBLIC AOSP test-keys))"
 
 set +u; source build/envsetup.sh
 export LOS=true            # device tree: LineageOS flavour (not diOS / /e/)
