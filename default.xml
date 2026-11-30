@@ -322,7 +322,7 @@
   <project name="device/google/atv" remote="aosp" revision="67b26e149cfc26b464a39a47a381cfce1c8ebc1f" upstream="refs/tags/android-7.1.2_r36" dest-branch="refs/tags/android-7.1.2_r36" groups="broadcom_pdk,device,fugu,generic_fs,pdk"/>
   <project name="device/google/contexthub" remote="aosp" revision="4742c13086a951a70cdb34167cba7cf59f08572e" upstream="refs/tags/android-7.1.2_r36" dest-branch="refs/tags/android-7.1.2_r36" groups="device,marlin,pdk"/>
   <project name="device/sample" remote="aosp" revision="fffb2e05617d3c98829d892bfdcad7cbb4e86205" upstream="refs/tags/android-7.1.2_r36" dest-branch="refs/tags/android-7.1.2_r36" groups="pdk"/>
-  <project name="device_samsung_gtexslte" path="device/samsung/gtexslte" remote="t285" revision="2575d44a89c71287f8e8b1ddb7b27a1c9bc074a6" upstream="lineage-14.1-t285" dest-branch="lineage-14.1-t285"/>
+  <project name="device_samsung_gtexslte" path="device/samsung/gtexslte" remote="t285" revision="a562bfdf90ddd9ac533270a0b674ce555ad50b81" upstream="lineage-14.1-t285" dest-branch="lineage-14.1-t285"/>
   <project name="hardware_sprd" path="hardware/sprd" remote="smt285" revision="605c61b986fd4124b99c6599ce8bccaaaf48943f" upstream="cm-14.1" dest-branch="cm-14.1" groups="local::gtexslte"/>
   <project name="kernel_samsung_gtexslte" path="kernel/samsung/gtexslte" remote="t285" revision="b822227dce9c5807b62247652bb77f7453b5f8b5" upstream="t285-cve-chglimit" dest-branch="t285-cve-chglimit"/>
   <project name="platform/abi/cpp" path="abi/cpp" remote="aosp" revision="019b6a24d9130ac38498e162ffcfc1a0fb6d5efe" upstream="refs/tags/android-7.1.2_r36" dest-branch="refs/tags/android-7.1.2_r36" groups="pdk"/>

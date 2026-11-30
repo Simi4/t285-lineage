@@ -16,7 +16,7 @@ model; not the Wi-Fi-only SM-T280). It starts from the smt285 / jedld device tre
 | Kernel CVE backports | +727 CVEs (AXP.OS) | – | – | – |
 | Camera | ✅ both, fixed HAL | ? | ? | ❌ disabled |
 | SIM / LTE | stack present, untested | reported working | reported working | ❌ removed |
-| Smoothness | 7.1, apps pre-compiled | 7.1 | 7.1 | very janky (author's numbers) |
+| Smoothness | 7.1 | 7.1 | 7.1 | very janky (author's numbers) |
 
 ## What works (tested on hardware)
 
@@ -32,7 +32,10 @@ model; not the Wi-Fi-only SM-T280). It starts from the smt285 / jedld device tre
 - **Camera fix** — the prebuilt camera HAL read the wrong gralloc field and crashed ~1 s after
   opening; it is binary-patched at build time ([camfix/](camfix/README.md)). The camera app is
   **Snap** (Camera1 API), because AOSP Camera2 cannot see the front camera on this HAL1 device.
-- **Speed** — framework and system apps are AOT-compiled (dexpreopt).
+- **No build-time dexpreopt** — on purpose: the host-built boot image breaks certificate parsing on this
+  ART version (system_server crash loop on the first HTTPS connection, see the device tree commit).
+  The tablet compiles its own boot image on first boot (slower first boot), and apps get optimized
+  in the background while charging.
 - **TWRP 3.1.1 recovery** (optional, separate download) — install the `-TWRP.zip` updates and GApps,
   make backups (including the modem and NV/IMEI partitions), ADB sideload, file manager. Built from
   TeamWin's android-7.1 source with this device tree; tested on hardware.
@@ -101,6 +104,15 @@ git clone https://github.com/t-shock/t285-lineage && cd t285-lineage
 | [smt285/hardware_sprd](https://github.com/smt285/hardware_sprd), [android_patches](https://github.com/smt285/android_patches), [degas-mkbootimg](https://github.com/smt285/degas-mkbootimg) | | unchanged |
 | [TeamWin/android_bootable_recovery](https://github.com/TeamWin/android_bootable_recovery/tree/android-7.1) | `android-7.1` | TWRP 3.1.1 source |
 | [LineageOS](https://github.com/LineageOS/android/tree/cm-14.1) | `cm-14.1` | everything else |
+
+## Changelog
+
+- **lineage-14.1-20261130-r2** — fixes a restart loop: in r1, Android restarted (system_server
+  crash) as soon as Wi-Fi connected. Cause: the build-time precompiled boot image (dexpreopt)
+  stored a reflection pointer used by X.509 certificate parsing at the wrong address, so the first
+  HTTPS connection in any process crashed. r2 disables build-time dexpreopt; the tablet compiles
+  its own boot image on first boot (~3 min). Same signing keys, so r1 → r2 needs no wipe.
+- **lineage-14.1-20261130** (r1) — withdrawn; its ROM files were removed from the release.
 
 ## Credits
 

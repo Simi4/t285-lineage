@@ -44,7 +44,8 @@ Needed when coming from stock, another ROM, or a build signed with **different k
 Hold **Vol Down + Home + Power** until the screen turns off, then immediately hold
 **Vol Up + Home + Power** → stock recovery → *Wipe data/factory reset* → *Reboot system now*.
 
-First boot takes a few minutes; later boots are ~45 s.
+First boot takes **about 3 minutes** (the tablet compiles its own Java runtime image; the logo just
+keeps animating). Apps are optimized later in the background while charging.
 
 ## Optional: TWRP recovery
 Download `twrp-3.1.1-…-gtexslte.tar.md5` from the release.
