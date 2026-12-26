@@ -1,0 +1,27 @@
+From eef461d755a393cfdb6b6bc4c3c73568edb530c1 Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sun, 20 Dec 2026 13:54:22 +0300
+Subject: [PATCH] gtexslte: quote semicolon in find -exec for SC9830_MODULES
+
+---
+ BoardConfig.mk | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 8d9b8b3..f372820 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -139,8 +139,8 @@ SC9830_MODULES:
+ 	mkdir -p $(PRODUCT_OUT)/recovery/root/lib/modules
+ 	make -C $(TARGET_KERNEL_SOURCE)/external_module/mali MALI_PLATFORM=sc8830 BUILD=release KDIR=$(KERNEL_OUT)
+ 	make -C $(TARGET_KERNEL_SOURCE)/external_module/wifi KDIR=$(KERNEL_OUT)
+-	find -L $(TARGET_KERNEL_SOURCE)/external_module -name "*.ko" -exec cp -f {} $(PRODUCT_OUT)/root/lib/modules \;
+-	find -L $(TARGET_KERNEL_SOURCE)/external_module -name "*.ko" -exec cp -f {} $(PRODUCT_OUT)/recovery/root/lib/modules \;
++	find -L $(TARGET_KERNEL_SOURCE)/external_module -name "*.ko" -exec cp -f {} $(PRODUCT_OUT)/root/lib/modules ';'
++	find -L $(TARGET_KERNEL_SOURCE)/external_module -name "*.ko" -exec cp -f {} $(PRODUCT_OUT)/recovery/root/lib/modules ';'
+ 
+ TARGET_KERNEL_MODULES := SC9830_MODULES
+ 
+-- 
+2.53.0
+

@@ -1,0 +1,32 @@
+From 66657d077599d431cf27f9656631ceee3da3fbfe Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 23:44:29 +0300
+Subject: [PATCH] sprd: gralloc: refresh sprdfb via FBIOPAN_DISPLAY after
+ memcpy fb_post
+
+---
+ gralloc/scx30g_v2/framebuffer_device.cpp | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/gralloc/scx30g_v2/framebuffer_device.cpp b/gralloc/scx30g_v2/framebuffer_device.cpp
+index 0747816..0f1b564 100644
+--- a/gralloc/scx30g_v2/framebuffer_device.cpp
++++ b/gralloc/scx30g_v2/framebuffer_device.cpp
+@@ -575,6 +575,14 @@ static int fb_post(struct framebuffer_device_t* dev, buffer_handle_t buffer)
+ 
+ 		m->base.unlock(&m->base, buffer);
+ 		m->base.unlock(&m->base, m->framebuffer);
++
++		m->info.xoffset = 0;
++		m->info.yoffset = 0;
++		m->info.activate = FB_ACTIVATE_NOW;
++		if (ioctl(m->framebuffer->fd, FBIOPAN_DISPLAY, &m->info) == -1)
++		{
++			AERR("FBIOPAN_DISPLAY failed for fd: %d", m->framebuffer->fd);
++		}
+ 	}
+ 
+ #ifdef DEBUG_FB_POST
+-- 
+2.53.0
+

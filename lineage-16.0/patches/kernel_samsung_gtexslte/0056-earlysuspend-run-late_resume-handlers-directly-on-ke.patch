@@ -1,0 +1,124 @@
+From 56798d6fd306380799b7763e5dc2c1c5bd3f281b Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Mon, 21 Dec 2026 23:59:38 +0300
+Subject: [PATCH] earlysuspend: run late_resume handlers directly on kernel
+ resume
+
+Replace the request_suspend_state(ON) approach: the state machine can
+abort both late_resume and early_suspend when autosuspend writes 'mem'
+concurrently, leaving devices stuck off. Resume handlers now run
+synchronously from the suspend work (after pm_suspend and on the
+wakelock-abort path), clearing SUSPEND/REQUESTED state.
+---
+ include/linux/earlysuspend.h |  5 ++---
+ kernel/power/earlysuspend.c  | 34 ++++++++++++++++++++++++----------
+ kernel/power/wakelock.c      |  4 ++--
+ 3 files changed, 28 insertions(+), 15 deletions(-)
+
+diff --git a/include/linux/earlysuspend.h b/include/linux/earlysuspend.h
+index b49cd461..4f1c07ef 100644
+--- a/include/linux/earlysuspend.h
++++ b/include/linux/earlysuspend.h
+@@ -18,7 +18,6 @@
+ 
+ #ifdef CONFIG_HAS_EARLYSUSPEND
+ #include <linux/list.h>
+-#include <linux/types.h>
+ #endif
+ 
+ /* The early_suspend structure defines suspend and resume hooks to be called
+@@ -48,11 +47,11 @@ struct early_suspend {
+ #ifdef CONFIG_HAS_EARLYSUSPEND
+ void register_early_suspend(struct early_suspend *handler);
+ void unregister_early_suspend(struct early_suspend *handler);
+-bool earlysuspend_resume_if_suspended(void);
++void earlysuspend_resume_direct(void);
+ #else
+ #define register_early_suspend(handler) do { } while (0)
+ #define unregister_early_suspend(handler) do { } while (0)
+-#define earlysuspend_resume_if_suspended() false
++#define earlysuspend_resume_direct() do { } while (0)
+ #endif
+ 
+ #endif
+diff --git a/kernel/power/earlysuspend.c b/kernel/power/earlysuspend.c
+index a7ff4ba9..a509e112 100644
+--- a/kernel/power/earlysuspend.c
++++ b/kernel/power/earlysuspend.c
+@@ -190,27 +190,41 @@ suspend_state_t get_suspend_state(void)
+ }
+ 
+ /**
+- * earlysuspend_resume_if_suspended - run late_resume handlers after system wake
++ * earlysuspend_resume_direct - run late_resume handlers on kernel resume
+  *
+  * The late_resume handlers are normally only run when userspace writes
+  * "on" to /sys/power/state. Modern Android no longer does this, leaving
+  * early-suspended devices (touch controller, panel) permanently off after
+- * the first system suspend. Call this from the kernel resume path.
++ * the first system suspend. Call this from the suspend work after
++ * pm_suspend returns, and on the suspend-abort path.
+  *
+- * Returns true if late_resume was queued.
++ * Runs the handlers synchronously, bypassing the request state machine
++ * (which can deadlock against concurrent "mem" writes from autosuspend).
+  */
+-bool earlysuspend_resume_if_suspended(void)
++void earlysuspend_resume_direct(void)
+ {
++	struct early_suspend *pos;
+ 	unsigned long irqflags;
+-	bool suspended;
++	bool do_resume = false;
+ 
++	mutex_lock(&early_suspend_lock);
+ 	spin_lock_irqsave(&state_lock, irqflags);
+-	suspended = (state & SUSPEND_REQUESTED) && (state & SUSPENDED);
++	if (state & SUSPENDED) {
++		state &= ~(SUSPEND_REQUESTED | SUSPENDED);
++		do_resume = true;
++	}
+ 	spin_unlock_irqrestore(&state_lock, irqflags);
+ 
+-	if (suspended)
+-		request_suspend_state(PM_SUSPEND_ON);
++	if (do_resume) {
++		pr_info("earlysuspend: direct resume, state was suspended\n");
++		list_for_each_entry_reverse(pos, &early_suspend_handlers, link) {
++			if (pos->resume != NULL) {
++				pos->resume(pos);
++				printk("-------- resume %pf \n", pos->resume);
++			}
++		}
++	}
+ 
+-	return suspended;
++	mutex_unlock(&early_suspend_lock);
+ }
+-EXPORT_SYMBOL(earlysuspend_resume_if_suspended);
++EXPORT_SYMBOL(earlysuspend_resume_direct);
+diff --git a/kernel/power/wakelock.c b/kernel/power/wakelock.c
+index 5def42e4..3451e336 100644
+--- a/kernel/power/wakelock.c
++++ b/kernel/power/wakelock.c
+@@ -344,7 +344,7 @@ static void suspend(struct work_struct *work)
+ #ifdef CONFIG_HAS_EARLYSUSPEND
+ 		/* Suspend wakelocks are held: the system is effectively awake,
+ 		 * so early-suspended devices must be resumed. */
+-		earlysuspend_resume_if_suspended();
++		earlysuspend_resume_direct();
+ #endif
+ 		return;
+ 	}
+@@ -358,7 +358,7 @@ static void suspend(struct work_struct *work)
+ #ifdef CONFIG_HAS_EARLYSUSPEND
+ 	/* Run late_resume handlers (touch controller, panel, ...) on wake.
+ 	 * Userspace no longer writes "on" to /sys/power/state on resume. */
+-	earlysuspend_resume_if_suspended();
++	earlysuspend_resume_direct();
+ #endif
+ 	getnstimeofday(&ts_exit);
+ 
+-- 
+2.53.0
+

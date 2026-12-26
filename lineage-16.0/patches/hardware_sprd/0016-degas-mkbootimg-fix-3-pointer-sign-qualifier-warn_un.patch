@@ -1,0 +1,45 @@
+From 3d4d3a57ada8cdb81ef1b3baaae2075d7eaf324c Mon Sep 17 00:00:00 2001
+From: Simi4 <Simi4@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 15:06:29 +0300
+Subject: [PATCH] degas-mkbootimg: fix 3 pointer-sign / qualifier /
+ warn_unused_result errors on Pie clang
+
+Change-Id: Idd7a6f852feddfe5039e2a1b56ad24dfdd1728a8
+---
+ degas-mkbootimg/mkbootimg.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/degas-mkbootimg/mkbootimg.c b/degas-mkbootimg/mkbootimg.c
+index 1ab5804..408c14e 100644
+--- a/degas-mkbootimg/mkbootimg.c
++++ b/degas-mkbootimg/mkbootimg.c
+@@ -205,7 +205,7 @@ int main(int argc, char **argv)
+         return usage();
+     }
+ 
+-    strcpy(hdr.name, board);
++    strcpy((char *)hdr.name, board);
+ 
+     memcpy(hdr.magic, BOOT_MAGIC, BOOT_MAGIC_SIZE);
+ 
+@@ -270,7 +270,7 @@ int main(int argc, char **argv)
+         SHA_update(&ctx, dt_data, hdr.dt_size);
+         SHA_update(&ctx, &hdr.dt_size, sizeof(hdr.dt_size));
+     }
+-    sha = SHA_final(&ctx);
++    sha = (uint8_t *)SHA_final(&ctx);
+     memcpy(hdr.id, sha,
+            SHA_DIGEST_SIZE > sizeof(hdr.id) ? sizeof(hdr.id) : SHA_DIGEST_SIZE);
+ 
+@@ -302,7 +302,7 @@ int main(int argc, char **argv)
+     if(sig_data) {
+         if(sig_size >= 16 && !memcmp(sig_data, "SEANDROIDENFORCE", 16))
+             sig_size = 16;
+-        write(fd, sig_data, sig_size);
++        if(write(fd, sig_data, sig_size) != sig_size) goto fail;
+     }
+ 
+     return 0;
+-- 
+2.53.0
+

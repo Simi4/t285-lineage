@@ -1,0 +1,36 @@
+From f5feca3e04c87fa0b6eb097c659926715aff138c Mon Sep 17 00:00:00 2001
+From: Simi4 <Simi4@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 15:09:50 +0300
+Subject: [PATCH] gtexslte: use clean minimal sepolicy dir on Pie (SELinux runs
+ permissive)
+
+Change-Id: Ib38e31456e534b28adbfe65955104a28f5e2efa4
+---
+ BoardConfig.mk      | 2 +-
+ sepolicy-pie/README | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+ create mode 100644 sepolicy-pie/README
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 048db25..2832cd1 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -145,7 +145,7 @@ TARGET_KERNEL_MODULES := SC9830_MODULES
+ # Enable WEBGL in WebKit
+ ENABLE_WEBGL := true
+ 
+-BOARD_SEPOLICY_DIRS += device/samsung/gtexslte/sepolicy
++BOARD_SEPOLICY_DIRS := device/samsung/gtexslte/sepolicy-pie
+ 
+ # Camera
+ #zsl capture
+diff --git a/sepolicy-pie/README b/sepolicy-pie/README
+new file mode 100644
+index 0000000..b45b67e
+--- /dev/null
++++ b/sepolicy-pie/README
+@@ -0,0 +1 @@
++Minimal empty sepolicy dir for SELinux Permissive Pie bring-up (legacy .te rules omitted so AOSP system/sepolicy compiles cleanly).
+-- 
+2.53.0
+

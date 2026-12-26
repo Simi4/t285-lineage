@@ -1,0 +1,111 @@
+{
+  "branch": "lineage-16.0",
+  "repo_init": "https://github.com/LineageOS/android.git",
+  "release": "wip-16.0-2026-12-26",
+  "kernel_version": "3.10.107",
+  "status": "boots to desktop on SM-T285; ADB, display rotation, touch, hardware keys, Wi-Fi, sound, camera preview & still photo verified",
+  "notes": {
+    "webview": "external/chromium-webview/prebuilt/arm/webview.apk in the 16.0 LFS checkout was a pointer; copy the real ~90 MB arm APK from a 15.1 tree (done by apply_patches.sh when second arg is given)",
+    "mkbootimg": "kati Makefile does not add mkbootimg to bacon dependencies in this tree; apply_patches.sh places system/core/mkbootimg/mkbootimg into out/host/linux-x86/bin",
+    "selinux": "SELinux runs permissive on this port (clean minimal sepolicy dir in device tree)",
+    "cts": "AOSP cts/apps/CameraITS empty placeholder directory may be needed if build complains about it"
+  },
+  "repos": [
+    {
+      "name": "kernel_samsung_gtexslte",
+      "path": "kernel/samsung/gtexslte",
+      "url": "https://github.com/smt285/kernel_samsung_gtexslte",
+      "base": "f5ec431ee2969eda3df9eca0c722a12768ae88cf",
+      "count": 73,
+      "patches": "lineage-16.0/patches/kernel_samsung_gtexslte"
+    },
+    {
+      "name": "device_samsung_gtexslte",
+      "path": "device/samsung/gtexslte",
+      "url": "https://github.com/smt285/device_samsung_gtexslte",
+      "base": "041d21a87f9d30e435717d5d99df2e2f1cbf8c25",
+      "count": 37,
+      "patches": "lineage-16.0/patches/device_samsung_gtexslte"
+    },
+    {
+      "name": "hardware_sprd",
+      "path": "hardware/sprd",
+      "url": "https://github.com/smt285/hardware_sprd",
+      "base": "4b2822902786e9c901e51171fd95fb53010da5de",
+      "count": 20,
+      "patches": "lineage-16.0/patches/hardware_sprd"
+    },
+    {
+      "name": "vendor_samsung_gtexslte",
+      "path": "vendor/samsung/gtexslte",
+      "url": "https://github.com/smt285/vendor_samsung_gtexslte",
+      "base": "072f20caed4b26e596e3c0688bd1bddef3b2d8dd",
+      "count": 3,
+      "patches": "lineage-16.0/patches/vendor_samsung_gtexslte"
+    },
+    {
+      "name": "bionic",
+      "path": "bionic",
+      "url": "https://github.com/LineageOS/android_bionic",
+      "base": "b91dfc8b9dcb1ffbf9572fc0406878e599c45ccc",
+      "count": 1,
+      "patches": "lineage-16.0/patches/bionic"
+    },
+    {
+      "name": "build_soong",
+      "path": "build/soong",
+      "url": "https://github.com/LineageOS/android_build_soong",
+      "base": "c27467148be7a09251ebbefd59759066e3f1aa42",
+      "count": 1,
+      "patches": "lineage-16.0/patches/build_soong"
+    },
+    {
+      "name": "prebuilts_misc",
+      "path": "prebuilts/misc",
+      "url": "https://android.googlesource.com/platform/prebuilts/misc",
+      "base": "7fd1a9ce2311bc2121275131624ea10f20ac1276",
+      "count": 1,
+      "patches": "lineage-16.0/patches/prebuilts_misc"
+    },
+    {
+      "name": "hardware_interfaces",
+      "path": "hardware/interfaces",
+      "url": "https://github.com/LineageOS/android_hardware_interfaces",
+      "base": "247f33da70920c5d79765faab67ee3191133723c",
+      "count": 1,
+      "patches": "lineage-16.0/patches/hardware_interfaces"
+    },
+    {
+      "name": "system_core",
+      "path": "system/core",
+      "url": "https://github.com/LineageOS/android_system_core",
+      "base": "976019d07ad1c007043b78450857f428a1440f06",
+      "count": 2,
+      "patches": "lineage-16.0/patches/system_core"
+    },
+    {
+      "name": "frameworks_native",
+      "path": "frameworks/native",
+      "url": "https://github.com/LineageOS/android_frameworks_native",
+      "base": "38be48f36da1acd812670fbecb75bffca9b4cd98",
+      "count": 2,
+      "patches": "lineage-16.0/patches/frameworks_native"
+    },
+    {
+      "name": "frameworks_av",
+      "path": "frameworks/av",
+      "url": "https://github.com/LineageOS/android_frameworks_av",
+      "base": "eac6eea54ae27809316e8bdefa69e998dc345620",
+      "count": 1,
+      "patches": "lineage-16.0/patches/frameworks_av"
+    },
+    {
+      "name": "frameworks_opt_net_wifi",
+      "path": "frameworks/opt/net/wifi",
+      "url": "https://github.com/LineageOS/android_frameworks_opt_net_wifi",
+      "base": "7e910fab73e5dbb3ca58fc3512ab91d15dbe96d8",
+      "count": 1,
+      "patches": "lineage-16.0/patches/frameworks_opt_net_wifi"
+    }
+  ]
+}

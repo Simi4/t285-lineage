@@ -1,0 +1,432 @@
+From 76ac205ba458634d4ff5fd283dbb84c440a52c3b Mon Sep 17 00:00:00 2001
+From: Joseph Emmanuel Dayo <joseph.dayo@gmail.com>
+Date: Sat, 2 Sep 2017 20:49:38 +0800
+Subject: [PATCH] Add cfbfillrect optimizations and thundercharge control
+
+Change-Id: I2310b8426cb2178b4d7dc4780d652e1b271b0fb5
+(cherry picked from commit 0dec2662a1f3c13284c0e129079a8ceb413ed097)
+(cherry picked from commit d6037e59a9a8f17cf540c7468fb9df72d1e16504)
+---
+ drivers/battery/Kconfig                 |   6 +
+ drivers/battery/Makefile                |   1 +
+ drivers/battery/thundercharge_control.c | 168 ++++++++++++++++++++++++
+ drivers/battery/thundercharge_control.h |  22 ++++
+ drivers/video/cfbfillrect.c             | 155 +++++++++++++++++++++-
+ 5 files changed, 351 insertions(+), 1 deletion(-)
+ create mode 100644 drivers/battery/thundercharge_control.c
+ create mode 100644 drivers/battery/thundercharge_control.h
+
+diff --git a/drivers/battery/Kconfig b/drivers/battery/Kconfig
+index 7b722e9d..8f0e24f3 100644
+--- a/drivers/battery/Kconfig
++++ b/drivers/battery/Kconfig
+@@ -433,6 +433,12 @@ config CHARGER_SPRD4SAMSUNG27X3
+ 	 This driver source code implemented
+ 	 all functions for sprd27X3 charger.
+ 
++config THUNDERCHARGE_CONTROL
++	bool "Enable ThunderCharge Current Controlling mechanism"
++	depends on BATTERY_SAMSUNG
++	help
++	 Say Y here to enable ability to adjust charger current
++
+ config STORE_MODE
+        bool "enable store mode"
+        default n
+diff --git a/drivers/battery/Makefile b/drivers/battery/Makefile
+index bac25438..b4619dea 100644
+--- a/drivers/battery/Makefile
++++ b/drivers/battery/Makefile
+@@ -31,4 +31,5 @@ obj-$(CONFIG_CHARGER_SM5701)    += sm5701_charger.o sec_dt_init.o
+ obj-$(CONFIG_FUELGAUGE_SPRD4SAMSUNG27X3) += sprd27x3_fuelgauge4samsung.o sec_fuelgauge.o sprd_2713_fgu.o
+ obj-$(CONFIG_CHARGER_SPRD4SAMSUNG27X3) += sprd27x3_charger4samsung.o
+ obj-$(CONFIG_CHARGER_SM5414)  	+= sm5414_charger.o sec_charger.o sec_dt_init.o
++obj-$(CONFIG_THUNDERCHARGE_CONTROL) += thundercharge_control.o
+ obj-$(CONFIG_VBAT_CHECK)	+= vbat_check.o
+diff --git a/drivers/battery/thundercharge_control.c b/drivers/battery/thundercharge_control.c
+new file mode 100644
+index 00000000..04d5dc65
+--- /dev/null
++++ b/drivers/battery/thundercharge_control.c
+@@ -0,0 +1,168 @@
++/*
++ * Copyright � 2015, Varun Chitre "varun.chitre15" <varun.chitre15@gmail.com>
++ *
++ * Charger Control driver for SM5701_CHARGER
++ *
++ * This software is licensed under the terms of the GNU General Public
++ * License version 2, as published by the Free Software Foundation, and
++ * may be copied, distributed, and modified under those terms.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ */
++#include <linux/module.h>
++#include <linux/kobject.h>
++#include <linux/sysfs.h>
++#include <linux/kernel.h>
++#include "thundercharge_control.h"
++
++#define ENABLED             0
++#define AC_CURRENT          650
++#define USB_CURRENT         450
++#define MAX_VBUS_CURRENT    1000
++#define MULTIPLIER          100
++#define THUNDERCHARGE       "thundercharge"
++
++int mswitch = ENABLED;
++int custom_ac_current = AC_CURRENT * MULTIPLIER;
++int custom_usb_current = USB_CURRENT * MULTIPLIER;
++
++#define DRIVER_VERSION  2
++#define DRIVER_SUBVER 1
++
++static ssize_t mswitch_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
++{
++	return sprintf(buf, "%d", mswitch);
++}
++
++static ssize_t mswitch_store(struct kobject *kobj, struct kobj_attribute *attr, const char *buf, size_t count)
++{
++	int val;
++	sscanf(buf, "%d", &val);
++	switch(val)
++	{
++	case 0:
++	case 1:
++		mswitch = val;
++	break;
++	default:
++		pr_info("%s: invalid value specified", THUNDERCHARGE);
++    break;
++}
++
++return count;
++}
++
++static ssize_t cust_ac_current_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
++{
++	return sprintf(buf, "%d", custom_ac_current / MULTIPLIER);
++}
++
++static ssize_t cust_usb_current_store(struct kobject *kobj, struct kobj_attribute *attr, const char *buf, size_t count)
++{
++	int newcurr;
++	sscanf(buf, "%d", &newcurr);
++	if(mswitch == 1 && newcurr <= MAX_VBUS_CURRENT)
++		custom_usb_current = newcurr * MULTIPLIER;
++	else
++		pr_info("%s: disabled or limit reached, ignoring\n", THUNDERCHARGE);
++	return count;
++}
++
++static ssize_t cust_usb_current_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
++{
++	return sprintf(buf, "%d", custom_usb_current / MULTIPLIER);
++}
++
++static ssize_t cust_ac_current_store(struct kobject *kobj, struct kobj_attribute *attr, const char *buf, size_t count)
++{
++	int newcurr;
++	sscanf(buf, "%d", &newcurr);
++	if(mswitch == 1 && newcurr <= MAX_VBUS_CURRENT)
++		custom_ac_current = newcurr * MULTIPLIER;
++	else
++		pr_info("%s: disabled or limit reached, ignoring\n", THUNDERCHARGE);
++	return count;
++}
++
++static ssize_t chgr_ver_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
++{
++	return sprintf(buf, "Charger Control %u.%u", DRIVER_VERSION, DRIVER_SUBVER);
++}
++
++static struct kobj_attribute mswitch_attribute =
++	__ATTR(enabled,
++		0666,
++		mswitch_show,
++		mswitch_store);
++
++static struct kobj_attribute chgr_ctrl_ver_attribute =
++	__ATTR(version,
++		0444,
++		chgr_ver_show, NULL);
++
++static struct kobj_attribute cust_ac_current_attribute =
++	__ATTR(custom_ac_current,
++		0666,
++		cust_ac_current_show,
++		cust_ac_current_store);
++
++static struct kobj_attribute cust_usb_current_attribute =
++	__ATTR(custom_usb_current,
++		0666,
++		cust_usb_current_show,
++		cust_usb_current_store);
++
++static struct attribute *charger_control_attrs[] =
++	{
++		&cust_ac_current_attribute.attr,
++		&cust_usb_current_attribute.attr,
++		&mswitch_attribute.attr,
++		&chgr_ctrl_ver_attribute.attr,
++		NULL,
++	};
++
++static struct attribute_group chgr_control_attr_group =
++	{
++		.attrs = charger_control_attrs,
++	};
++
++static struct kobject *charger_control_kobj;
++
++static int charger_control_probe(void)
++{
++	int sysfs_result;
++	printk(KERN_DEBUG "[%s]\n",__func__);
++
++	charger_control_kobj = kobject_create_and_add("thundercharge_control", kernel_kobj);
++
++	if (!charger_control_kobj) {
++		pr_err("%s Interface create failed!\n",
++			__FUNCTION__);
++		return -ENOMEM;
++        }
++
++	sysfs_result = sysfs_create_group(charger_control_kobj,
++			&chgr_control_attr_group);
++
++	if (sysfs_result) {
++		pr_info("%s sysfs create failed!\n", __FUNCTION__);
++		kobject_put(charger_control_kobj);
++	}
++	return sysfs_result;
++}
++
++static void charger_control_remove(void)
++{
++	if (charger_control_kobj != NULL)
++		kobject_put(charger_control_kobj);
++}
++
++module_init(charger_control_probe);
++module_exit(charger_control_remove);
++MODULE_LICENSE("GPL and additional rights");
++MODULE_AUTHOR("Varun Chitre <varun.chitre15@gmail.com>");
++MODULE_DESCRIPTION("SM5701 Charger control driver");
+diff --git a/drivers/battery/thundercharge_control.h b/drivers/battery/thundercharge_control.h
+new file mode 100644
+index 00000000..abca776a
+--- /dev/null
++++ b/drivers/battery/thundercharge_control.h
+@@ -0,0 +1,22 @@
++/*
++ * Copyright � 2015, Varun Chitre "varun.chitre15" <varun.chitre15@gmail.com>
++ *
++ * Kernel header for MTK Linear Charger Control driver
++ *
++ * This software is licensed under the terms of the GNU General Public
++ * License version 2, as published by the Free Software Foundation, and
++ * may be copied, distributed, and modified under those terms.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ */
++#ifndef __THUNDERCHARGE_CONTROL_H__
++#define __THUNDERCHARGE_CONTROL_H__
++#define DEFAULT_USB_CURRENT 500
++extern int custom_ac_current;
++extern int custom_usb_current;
++extern int mswitch;
++#endif
+diff --git a/drivers/video/cfbfillrect.c b/drivers/video/cfbfillrect.c
+index ba9f58b2..4f288c35 100644
+--- a/drivers/video/cfbfillrect.c
++++ b/drivers/video/cfbfillrect.c
+@@ -12,6 +12,19 @@
+  *  Also need to add code to deal with cards endians that are different than
+  *  the native cpu endians. I also need to deal with MSB position in the word.
+  *
++ * Modified by Harm Hanemaaijer (fgenfb@yahoo.com 2013):
++ *
++ * The previous implementation was doing reads from the uncached framebuffer,
++ * even for simple fills, which for performance reasons, on most platforms,
++ * is ill-advised unless strictly necessary to conform to the raster operation.
++ * In these circumstances, doing 64-bit access on 64-bit systems does not serve
++ * much purpose except for probing for corner-case bugs and race conditions in
++ * the hardware's framebuffer bus implementation. For 16bpp, it is better to
++ * take advantage of write-combining features of the framebuffer and write a
++ * half-word if required for the left and right edges.
++ *
++ * Additionally, on most platforms, integer divides are relatively slow so are
++ * best avoided, especially in inner loops.
+  */
+ #include <linux/module.h>
+ #include <linux/string.h>
+@@ -275,6 +288,130 @@ bitfill_unaligned_rev(struct fb_info *p, unsigned long __iomem *dst,
+ 	}
+ }
+ 
++static void
++fast_fill16(struct fb_info *p, unsigned long __iomem *dst, int dst_idx,
++	     unsigned long pat, u32 width_in_bits, u32 height)
++{
++	for (; height--; dst_idx += p->fix.line_length * 8) {
++		u32 n;
++		unsigned long __iomem *dstp;
++		u32 last_bits;
++		dst += dst_idx >> (ffs(BITS_PER_LONG) - 1);
++		dst_idx &= (BITS_PER_LONG - 1);
++		n = width_in_bits;
++		dstp = dst;
++#if BITS_PER_LONG == 32
++		if (dst_idx) {
++			fb_writew(pat, (u16 *)dstp + 1);
++			dstp++;
++			n -= 16;
++			if (n == 0)
++				continue;
++		}
++		else if (n == 16) {
++			fb_writew(pat, (u16 *)dstp);
++			continue;
++		}	
++#else /* BITS_PER_LONG == 64 */
++		if (dst_idx) {
++			if (dst_idx == 16) {
++				fb_writew(pat, (u16 *)dstp + 1);
++				if (n == 32) {
++					fb_writew(pat, (u16 *)dstp + 2);
++					continue;
++				}
++				fb_writel(pat, (u32 *)dstp + 1);
++			}
++			else if (dst_idx == 32) {
++				if (n == 16) {
++					fb_writew(pat, (u16 *)dstp  + 2);
++					continue;
++				}
++				fb_writel(pat, (u32 *)dstp + 1);
++			}
++			else if (dst_idx == 48) {
++				fb_writew(pat, (u16 *)dstp + 3);
++			dstp++;
++			n -= 64 - dist_idx;
++			if (n == 0)
++				continue;
++		}
++#endif
++		n /= BITS_PER_LONG;
++		while (n >= 8) {
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			n -= 8;
++		}
++		while (n--)
++			FB_WRITEL(pat, dstp++);
++		last_bits = (dst_idx + width_in_bits) % BITS_PER_LONG;
++#if BITS_PER_LONG == 32
++		if (last_bits)
++			fb_writew(pat, dstp);
++#else /* BITS_PER_LONG == 64 */
++		if (last_bits & 32) {
++			fb_writel(pat, dstp);
++			if (last_bits & 16)
++				fb_writew(pat, (u16 *)dstp + 2);
++		}
++		else if (last_bits & 16)
++			fb_writew(pat, dstp);
++#endif
++	}
++}
++
++static void
++fast_fill32(struct fb_info *p, unsigned long __iomem *dst, int dst_idx,
++	     unsigned long pat, u32 width_in_bits, u32 height)
++{
++	for (; height--; dst_idx += p->fix.line_length * 8) {
++		u32 n;
++		unsigned long __iomem *dstp;
++		dst += dst_idx >> (ffs(BITS_PER_LONG) - 1);
++		dst_idx &= (BITS_PER_LONG - 1);
++		n = width_in_bits;
++		dstp = dst;
++#if BITS_PER_LONG == 64
++		if (dst_idx) {
++			fb_writel(pat, (u32 *)dstp + 1);
++			dstp++;
++			n -= 32;
++			if (n == 0)
++				continue;
++		}
++		else if (n == 32) {
++			fb_writel(pat, dstp);
++			continue;
++		}	
++#endif
++		n /= BITS_PER_LONG;
++		while (n >= 8) {
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			FB_WRITEL(pat, dstp++);
++			n -= 8;
++		}
++		while (n--)
++			FB_WRITEL(pat, dstp++);
++#if BITS_PER_LONG == 64
++		if ((dst_idx + width_in_bits) % 64)
++			fb_writel(pat, dstp);
++#endif
++	}
++}
++
+ void cfb_fillrect(struct fb_info *p, const struct fb_fillrect *rect)
+ {
+ 	unsigned long pat, pat2, fg;
+@@ -299,9 +436,25 @@ void cfb_fillrect(struct fb_info *p, const struct fb_fillrect *rect)
+ 	dst_idx = ((unsigned long)p->screen_base & (bytes - 1))*8;
+ 	dst_idx += rect->dy*p->fix.line_length*8+rect->dx*bpp;
+ 	/* FIXME For now we support 1-32 bpp only */
+-	left = bits % bpp;
+ 	if (p->fbops->fb_sync)
+ 		p->fbops->fb_sync(p);
++	/*
++         * Note: fb_be_math(p) could be used to check fb endianness, but
++         * __LITTLE_ENDIAN is used later in the function, so also use it here.
++	 */
++#if !defined(CONFIG_FB_CFB_REV_PIXELS_IN_BYTE) && defined(__LITTLE_ENDIAN)
++	if (rect->rop == ROP_COPY) {
++		if (bpp == 16) {
++			fast_fill16(p, dst, dst_idx, pat, width * 16, height);
++			return;
++		}
++		else if (bpp == 32) {
++			fast_fill32(p, dst, dst_idx, pat, width * 32, height);
++			return;
++		}
++	}
++#endif
++	left = bits % bpp;
+ 	if (!left) {
+ 		u32 bswapmask = fb_compute_bswapmask(p);
+ 		void (*fill_op32)(struct fb_info *p,
+-- 
+2.53.0
+

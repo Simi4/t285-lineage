@@ -1,0 +1,40 @@
+From b830bcce76bf0a7ad7450c1331651b38eb4f3c1e Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 23:13:19 +0300
+Subject: [PATCH] gtexslte: run wpa_supplicant as root for 3.10 caps and
+ disable BT by default
+
+---
+ init.wifi.rc                                              | 4 ++--
+ overlay/packages/SettingsProvider/res/values/defaults.xml | 4 ++++
+ 2 files changed, 6 insertions(+), 2 deletions(-)
+ create mode 100644 overlay/packages/SettingsProvider/res/values/defaults.xml
+
+diff --git a/init.wifi.rc b/init.wifi.rc
+index 58dc164..00dd599 100755
+--- a/init.wifi.rc
++++ b/init.wifi.rc
+@@ -64,8 +64,8 @@ service dhcpcd_bt-pan /system/bin/dhcpcd -ABKL
+ 
+ service wpa_supplicant /vendor/bin/hw/wpa_supplicant -iwlan0 -Dnl80211 -c/data/misc/wifi/wpa_supplicant.conf -O/data/misc/wifi/sockets -e/data/misc/wifi/entropy.bin -g@android:wpa_wlan0
+     class main
+-    user wifi
+-    group wifi inet
++    user root
++    group wifi inet net_admin
+     socket wpa_wlan0 dgram 660 wifi wifi
+     disabled
+     oneshot
+diff --git a/overlay/packages/SettingsProvider/res/values/defaults.xml b/overlay/packages/SettingsProvider/res/values/defaults.xml
+new file mode 100644
+index 0000000..442189e
+--- /dev/null
++++ b/overlay/packages/SettingsProvider/res/values/defaults.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <bool name="def_bluetooth_on">false</bool>
++</resources>
+-- 
+2.53.0
+

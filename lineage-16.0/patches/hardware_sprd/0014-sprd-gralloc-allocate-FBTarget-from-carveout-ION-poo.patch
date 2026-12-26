@@ -1,0 +1,156 @@
+From 811e421374cbcd0d49068b03e078a85ab3a7a89d Mon Sep 17 00:00:00 2001
+From: Lineage Port <port@localhost>
+Date: Sat, 26 Dec 2026 11:58:08 +0300
+Subject: [PATCH] sprd: gralloc: allocate FBTarget from carveout ION pool and
+ scan out directly
+
+---
+ gralloc/scx30g_v2/alloc_device.cpp       | 30 ++++++++++++++++++++++--
+ gralloc/scx30g_v2/framebuffer_device.cpp | 13 ++++++++++
+ gralloc/scx30g_v2/gralloc_priv.h         |  7 ++++--
+ kernel-headers/include/video/sprd_fb.h   |  7 ++++++
+ 4 files changed, 53 insertions(+), 4 deletions(-)
+
+diff --git a/gralloc/scx30g_v2/alloc_device.cpp b/gralloc/scx30g_v2/alloc_device.cpp
+index 87604df..4298cb6 100644
+--- a/gralloc/scx30g_v2/alloc_device.cpp
++++ b/gralloc/scx30g_v2/alloc_device.cpp
+@@ -137,15 +137,22 @@ static int gralloc_alloc_buffer(alloc_device_t *dev, size_t size, int usage, buf
+ 				ion_heap_mask = ION_HEAP_ID_MASK_SYSTEM;
+ 			}
+ #else
+-			ion_heap_mask = ION_HEAP_ID_MASK_SYSTEM;
++			ion_heap_mask = (usage & GRALLOC_USAGE_HW_FB) ? ION_HEAP_ID_MASK_FB : ION_HEAP_ID_MASK_SYSTEM;
+ #endif
+ 		}
+ 		if (usage & (GRALLOC_USAGE_SW_READ_MASK | GRALLOC_USAGE_SW_WRITE_MASK))
+ 		{
+ 			ion_flag = ION_FLAG_CACHED | ION_FLAG_CACHED_NEEDS_SYNC;
+ 		}
++		if (ion_heap_mask == ION_HEAP_ID_MASK_FB)
++			ion_flag = ION_FLAG_CACHED | ION_FLAG_CACHED_NEEDS_SYNC;
+ 
+ 		ret = ion_alloc(m->ion_client, size, 0, ion_heap_mask, ion_flag, &(ion_hnd));
++		if (ret != 0 && ion_heap_mask == ION_HEAP_ID_MASK_FB)
++		{
++			ion_heap_mask = ION_HEAP_ID_MASK_SYSTEM;
++			ret = ion_alloc(m->ion_client, size, 0, ion_heap_mask, ion_flag, &(ion_hnd));
++		}
+ 
+ 		if (ret != 0)
+ 		{
+@@ -186,12 +193,31 @@ static int gralloc_alloc_buffer(alloc_device_t *dev, size_t size, int usage, buf
+ 
+ 		if (NULL != hnd)
+ 		{
+-			if(ion_heap_mask == ION_HEAP_CARVEOUT_MASK || ion_heap_mask == ION_HEAP_ID_MASK_OVERLAY)
++			if(ion_heap_mask == ION_HEAP_CARVEOUT_MASK || ion_heap_mask == ION_HEAP_ID_MASK_OVERLAY || ion_heap_mask == ION_HEAP_ID_MASK_FB)
+ 			{
+ 				hnd->flags=(private_handle_t::PRIV_FLAGS_USES_ION)|(private_handle_t::PRIV_FLAGS_USES_PHY);
+ 			}
+ 			hnd->share_fd = shared_fd;
+ 			hnd->ion_hnd = ion_hnd;
++			if (ion_heap_mask == ION_HEAP_ID_MASK_FB)
++			{
++				struct ion_phys_data phys_data;
++				struct ion_custom_data custom_data;
++				memset(&phys_data, 0, sizeof(phys_data));
++				memset(&custom_data, 0, sizeof(custom_data));
++				phys_data.fd_buffer = shared_fd;
++				custom_data.cmd = ION_SPRD_CUSTOM_PHYS;
++				custom_data.arg = (unsigned long)&phys_data;
++				if (ioctl(m->ion_client, ION_IOC_CUSTOM, &custom_data) == 0 && phys_data.phys != 0)
++				{
++					hnd->phyaddr = phys_data.phys;
++					ALOGE("FB direct scanout buffer allocated at phys=0x%lx", phys_data.phys);
++				}
++				else
++				{
++					ALOGE("FB phys query failed, fallback to memcpy post");
++				}
++			}
+ 			*pHandle = hnd;
+ 			ion_invalidate_fd(m->ion_client,hnd->share_fd);
+ 			return 0;
+diff --git a/gralloc/scx30g_v2/framebuffer_device.cpp b/gralloc/scx30g_v2/framebuffer_device.cpp
+index 0f1b564..7375eb6 100644
+--- a/gralloc/scx30g_v2/framebuffer_device.cpp
++++ b/gralloc/scx30g_v2/framebuffer_device.cpp
+@@ -29,6 +29,7 @@
+ #include <utils/Vector.h>
+ #include <hardware/hardware.h>
+ #include <hardware/gralloc.h>
++#include <video/sprd_fb.h>
+ 
+ #include <GLES/gl.h>
+ 
+@@ -442,6 +443,18 @@ static int fb_post(struct framebuffer_device_t* dev, buffer_handle_t buffer)
+ 		m->currentBuffer = 0;
+ 	}
+ 
++	if (hnd->phyaddr != 0 && (hnd->flags & private_handle_t::PRIV_FLAGS_USES_ION))
++	{
++		struct sprd_fb_direct_addr direct_info;
++		direct_info.addr = (unsigned int)hnd->phyaddr;
++		direct_info.size = (unsigned int)(m->finfo.line_length * m->info.yres);
++		if (ioctl(m->framebuffer->fd, SPRD_FB_SET_DIRECT_ADDR, &direct_info) == 0)
++		{
++			m->currentBuffer = 0;
++			return 0;
++		}
++	}
++
+ 	if (hnd->flags & private_handle_t::PRIV_FLAGS_FRAMEBUFFER)
+ 	{
+ 		m->base.lock(&m->base, buffer, private_module_t::PRIV_USAGE_LOCKED_FOR_POST,
+diff --git a/gralloc/scx30g_v2/gralloc_priv.h b/gralloc/scx30g_v2/gralloc_priv.h
+index 267663c..b9c9015 100644
+--- a/gralloc/scx30g_v2/gralloc_priv.h
++++ b/gralloc/scx30g_v2/gralloc_priv.h
+@@ -235,7 +235,8 @@ struct private_handle_t
+ 		ump_id((int)secure_id),
+ 		ump_mem_handle((int)handle),
+ 		fd(0),
+-		offset(0)
++		offset(0),
++		phyaddr(0)
+ #if GRALLOC_ARM_DMA_BUF_MODULE
+ 		,
+ 		ion_hnd(ION_INVALID_HANDLE)
+@@ -270,6 +271,7 @@ struct private_handle_t
+ #endif
+ 		fd(0),
+ 		offset(0),
++		phyaddr(0),
+ 		ion_hnd(ION_INVALID_HANDLE)
+ 
+ 	{
+@@ -302,7 +304,8 @@ struct private_handle_t
+ 		ump_mem_handle((int)UMP_INVALID_MEMORY_HANDLE),
+ #endif
+ 		fd(fb_file),
+-		offset(fb_offset)
++		offset(fb_offset),
++		phyaddr(0)
+ #if GRALLOC_ARM_DMA_BUF_MODULE
+ 		,
+ 		ion_hnd(ION_INVALID_HANDLE)
+diff --git a/kernel-headers/include/video/sprd_fb.h b/kernel-headers/include/video/sprd_fb.h
+index 8f823ad..c97727d 100644
+--- a/kernel-headers/include/video/sprd_fb.h
++++ b/kernel-headers/include/video/sprd_fb.h
+@@ -84,4 +84,11 @@ int sprdfb_IOdeinit(void);
+ #define SPRD_FB_CHANGE_FPS _IOW(SPRD_FB_IOCTL_MAGIC, 3, unsigned int)
+ #define SPRD_FB_IS_REFRESH_DONE _IOW(SPRD_FB_IOCTL_MAGIC, 4, unsigned int)
+ #define SPRD_FB_SET_POWER_MODE _IOW(SPRD_FB_IOCTL_MAGIC, 5, unsigned int)
++
++struct sprd_fb_direct_addr {
++	unsigned int addr;
++	unsigned int size;
++};
++
++#define SPRD_FB_SET_DIRECT_ADDR _IOW(SPRD_FB_IOCTL_MAGIC, 6, struct sprd_fb_direct_addr)
+ #endif
+-- 
+2.53.0
+

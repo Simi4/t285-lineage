@@ -1,0 +1,44 @@
+From 5738c61d1817b915efd779cf9c4eeaf1b0e3ef92 Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Tue, 22 Dec 2026 23:40:02 +0300
+Subject: [PATCH] defconfig: v27 experiment - only ftrace family off,
+ audit/lockup/dyn_debug restored
+
+---
+ arch/arm/configs/gtexslte_defconfig | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/arch/arm/configs/gtexslte_defconfig b/arch/arm/configs/gtexslte_defconfig
+index b2a3b03d..fee34d53 100644
+--- a/arch/arm/configs/gtexslte_defconfig
++++ b/arch/arm/configs/gtexslte_defconfig
+@@ -49,7 +49,7 @@ CONFIG_SYSVIPC=y
+ CONFIG_SYSVIPC_SYSCTL=y
+ # CONFIG_POSIX_MQUEUE is not set
+ # CONFIG_FHANDLE is not set
+-# CONFIG_AUDIT is not set
++CONFIG_AUDIT=y
+ # CONFIG_AUDIT_LOGINUID_IMMUTABLE is not set
+ CONFIG_HAVE_GENERIC_HARDIRQS=y
+ 
+@@ -3259,7 +3259,7 @@ CONFIG_DEBUG_FS=y
+ # CONFIG_DEBUG_SECTION_MISMATCH is not set
+ CONFIG_DEBUG_KERNEL=y
+ # CONFIG_DEBUG_SHIRQ is not set
+-# CONFIG_LOCKUP_DETECTOR is not set
++CONFIG_LOCKUP_DETECTOR=y
+ CONFIG_HARDLOCKUP_DETECTOR_OTHER_CPU=y
+ CONFIG_HARDLOCKUP_DETECTOR=y
+ # CONFIG_BOOTPARAM_HARDLOCKUP_PANIC is not set
+@@ -3363,7 +3363,7 @@ CONFIG_BRANCH_PROFILE_NONE=y
+ # CONFIG_RING_BUFFER_STARTUP_TEST is not set
+ # CONFIG_RBTREE_TEST is not set
+ # CONFIG_INTERVAL_TREE_TEST is not set
+-# CONFIG_DYNAMIC_DEBUG is not set
++CONFIG_DYNAMIC_DEBUG=y
+ # CONFIG_DMA_API_DEBUG is not set
+ # CONFIG_ATOMIC64_SELFTEST is not set
+ # CONFIG_SAMPLES is not set
+-- 
+2.53.0
+

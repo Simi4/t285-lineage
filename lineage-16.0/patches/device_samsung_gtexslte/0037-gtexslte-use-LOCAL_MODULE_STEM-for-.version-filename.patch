@@ -1,0 +1,33 @@
+From 84fa9fdd18b6d2092f6888ca12e555330ea323d9 Mon Sep 17 00:00:00 2001
+From: Simi4 <Simi4@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 23:11:02 +0300
+Subject: [PATCH] gtexslte: use LOCAL_MODULE_STEM for .version filename
+
+Change-Id: I8db4cbaea113385a04a8c61aa65539dff80ec918
+---
+ Android.mk | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/Android.mk b/Android.mk
+index a2ca1b4..a7bc254 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -21,14 +21,13 @@ ifneq (,$(filter gtexslte,$(TARGET_DEVICE)))
+ include $(call all-makefiles-under,$(LOCAL_PATH))
+ include $(TOP)/hardware/sprd/wlan/wifi_legacy/Android.mk
+ 
+-include $(CLEAR_VARS)
+ LOCAL_PATH := device/samsung/gtexslte
+ include $(CLEAR_VARS)
+ LOCAL_MODULE := gtexslte_cameraserver_sdk_version
+ LOCAL_MODULE_CLASS := EXECUTABLES
+ LOCAL_MODULE_TAGS := optional
+ LOCAL_MODULE_PATH := $(TARGET_OUT_EXECUTABLES)
+-LOCAL_MODULE_FILENAME := .version
++LOCAL_MODULE_STEM := .version
+ LOCAL_SRC_FILES := ld_version
+ include $(BUILD_PREBUILT)
+ endif
+-- 
+2.53.0
+

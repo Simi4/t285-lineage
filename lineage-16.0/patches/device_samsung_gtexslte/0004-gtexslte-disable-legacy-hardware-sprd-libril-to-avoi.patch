@@ -1,0 +1,25 @@
+From 9336e18defadd489656de1e0c5309349e5e14198 Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sun, 20 Dec 2026 12:07:44 +0300
+Subject: [PATCH] gtexslte: disable legacy hardware/sprd libril to avoid
+ duplicate module
+
+---
+ BoardConfig.mk | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 8d9b8b3..975098e 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -80,7 +80,6 @@ USE_OVERLAY_COMPOSER_GPU := true
+ TARGET_FORCE_HWC_FOR_VIRTUAL_DISPLAYS := true
+ 
+ #rild
+-BOARD_PROVIDES_LIBRIL := true
+ BOARD_RIL_CLASS := ../../../device/samsung/gtexslte/ril
+ BOARD_GLOBAL_CFLAGS += -DDISABLE_ASHMEM_TRACKING
+ 
+-- 
+2.53.0
+

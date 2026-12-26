@@ -1,0 +1,92 @@
+From ead238e5789e53ce8da234c3d56ed4e6a5317846 Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Tue, 22 Dec 2026 00:27:26 +0300
+Subject: [PATCH] mip4_ts: resume/suspend via FB blank notifier (Android 8.1
+ display power path)
+
+---
+ .../input/touchscreen/melfas_mcs8040/mip4.c   | 38 +++++++++++++++++++
+ .../input/touchscreen/melfas_mcs8040/mip4.h   |  4 ++
+ 2 files changed, 42 insertions(+)
+
+diff --git a/drivers/input/touchscreen/melfas_mcs8040/mip4.c b/drivers/input/touchscreen/melfas_mcs8040/mip4.c
+index 1428f246..64df8c8a 100644
+--- a/drivers/input/touchscreen/melfas_mcs8040/mip4.c
++++ b/drivers/input/touchscreen/melfas_mcs8040/mip4.c
+@@ -13,6 +13,35 @@
+ 
+ #include "mip4.h"
+ 
++#ifdef CONFIG_FB
++#include <linux/fb.h>
++
++/**
++* FB blank notifier: Android 8.1 frame power via fb blank/unblank,
++* independent of the (broken) userspace earlysuspend "on" write path.
++*/
++static int mip_fb_notifier_callback(struct notifier_block *self,
++		unsigned long event, void *data)
++{
++	struct fb_event *evdata = data;
++	int *blank;
++	struct mip_ts_info *info =
++		container_of(self, struct mip_ts_info, fb_notif);
++
++	if (evdata && evdata->data && event == FB_EVENT_BLANK) {
++		blank = evdata->data;
++		if (*blank == FB_BLANK_UNBLANK) {
++			dev_info(&info->client->dev, "%s - UNBLANK\n", __func__);
++			mip_resume(&info->client->dev);
++		} else if (*blank == FB_BLANK_POWERDOWN) {
++			dev_info(&info->client->dev, "%s - POWERDOWN\n", __func__);
++			mip_suspend(&info->client->dev);
++		}
++	}
++	return 0;
++}
++#endif
++
+ #if MIP_USE_WAKEUP_GESTURE
+ struct wake_lock mip_wake_lock;
+ #endif
+@@ -1336,6 +1365,11 @@ static int mip_probe(struct i2c_client *client, const struct i2c_device_id *id)
+ 	dev_dbg(&client->dev, "%s - register_early_suspend\n", __func__);
+ #endif
+ 
++#ifdef CONFIG_FB
++	info->fb_notif.notifier_call = mip_fb_notifier_callback;
++	fb_register_client(&info->fb_notif);
++#endif
++
+ 	//Enable device
+ 	mip_enable(info);
+ 
+@@ -1424,6 +1458,10 @@ static int mip_remove(struct i2c_client *client)
+ 	unregister_early_suspend(&info->early_suspend);
+ #endif
+ 
++#ifdef CONFIG_FB
++	fb_unregister_client(&info->fb_notif);
++#endif
++
+ 	return 0;
+ }
+ 
+diff --git a/drivers/input/touchscreen/melfas_mcs8040/mip4.h b/drivers/input/touchscreen/melfas_mcs8040/mip4.h
+index 961fe7ef..2b93a8d2 100644
+--- a/drivers/input/touchscreen/melfas_mcs8040/mip4.h
++++ b/drivers/input/touchscreen/melfas_mcs8040/mip4.h
+@@ -217,6 +217,10 @@ struct mip_ts_info {
+ 	struct early_suspend early_suspend;
+ #endif
+ 
++#ifdef CONFIG_FB
++	struct notifier_block fb_notif;
++#endif
++
+ 	struct pinctrl *pinctrl;
+ 	struct pinctrl_state	*pins_default;
+ 	struct pinctrl_state	*pins_sleep;
+-- 
+2.53.0
+

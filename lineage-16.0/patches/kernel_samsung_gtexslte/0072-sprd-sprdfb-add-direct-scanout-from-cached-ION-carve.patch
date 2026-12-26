@@ -1,0 +1,183 @@
+From c12ad0ab93d3d1da8b5fad3d03337a8748447eb1 Mon Sep 17 00:00:00 2001
+From: Lineage Port <port@localhost>
+Date: Sat, 26 Dec 2026 11:58:07 +0300
+Subject: [PATCH] sprd: sprdfb: add direct scanout from cached ION carveout
+ pool for zero-copy fb_post
+
+---
+ drivers/platform/sprd/reserve.c             |  4 +++
+ drivers/staging/android/ion/sprd/sprd_ion.c | 13 +++++++++
+ drivers/video/sprdfb/sprdfb.h               |  3 +++
+ drivers/video/sprdfb/sprdfb_dispc.c         |  9 ++++++-
+ drivers/video/sprdfb/sprdfb_main.c          | 29 +++++++++++++++++++++
+ include/video/sprd_fb.h                     |  9 +++++++
+ 6 files changed, 66 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/platform/sprd/reserve.c b/drivers/platform/sprd/reserve.c
+index 71597729..026fb8fb 100644
+--- a/drivers/platform/sprd/reserve.c
++++ b/drivers/platform/sprd/reserve.c
+@@ -157,6 +157,10 @@ void __init sci_reserve(void)
+ #if defined(CONFIG_ARCH_SCX30G) || defined(CONFIG_ARCH_SCX35L)
+ 	__ddr_training_memblock();
+ #endif
++#ifdef CONFIG_MACH_GTEXSLTE
++	if (memblock_reserve(0x9FE00000UL, 0x1000000UL))
++		pr_err("Fail to reserve GTEXSLTE FB ION carveout memory\n");
++#endif
+ #ifdef SPRD_ION_BASE_USE_VARIABLE
+ 	/*sprd_reserve_limit is used save arm_lowmem_limit,will be use by ION*/
+ 	sprd_reserve_limit = arm_lowmem_limit;
+diff --git a/drivers/staging/android/ion/sprd/sprd_ion.c b/drivers/staging/android/ion/sprd/sprd_ion.c
+index 27798631..c5d1a85b 100644
+--- a/drivers/staging/android/ion/sprd/sprd_ion.c
++++ b/drivers/staging/android/ion/sprd/sprd_ion.c
+@@ -20,6 +20,7 @@
+ #include <linux/of.h>
+ #include <linux/of_platform.h>
+ #include <video/ion_sprd.h>
++#include <video/sprd_fb.h>
+ #include "../ion_priv.h"
+ 
+ #include <asm/cacheflush.h>
+@@ -973,6 +974,9 @@ static struct ion_platform_data *sprd_ion_parse_dt(struct platform_device *pdev)
+ 
+ 	for_each_child_of_node(parent, child)
+ 		num_heaps++;
++#ifdef CONFIG_MACH_GTEXSLTE
++	num_heaps += 1;
++#endif
+ 	if (!num_heaps)
+ 		return ERR_PTR(-EINVAL);
+ 
+@@ -1071,6 +1075,15 @@ static struct ion_platform_data *sprd_ion_parse_dt(struct platform_device *pdev)
+ 				pdata->heaps[i].base, pdata->heaps[i].size);
+ 		++i;
+ 	}
++#ifdef CONFIG_MACH_GTEXSLTE
++	pdata->heaps[i].id = ION_HEAP_ID_FB;
++	pdata->heaps[i].name = "ion_heap_carveout_fb";
++	pdata->heaps[i].type = ION_HEAP_TYPE_CARVEOUT;
++	pdata->heaps[i].base = SPRD_FB_ION_CARVEOUT_BASE;
++	pdata->heaps[i].size = SPRD_FB_ION_CARVEOUT_SIZE;
++	pdata->heaps[i].priv = NULL;
++	i++;
++#endif
+ 	return pdata;
+ out:
+ 	kfree(pdata->heaps);
+diff --git a/drivers/video/sprdfb/sprdfb.h b/drivers/video/sprdfb/sprdfb.h
+index 0af31cc0..6a80eaab 100644
+--- a/drivers/video/sprdfb/sprdfb.h
++++ b/drivers/video/sprdfb/sprdfb.h
+@@ -200,6 +200,9 @@ struct sprdfb_device {
+ 
+ 	uint32_t logo_buffer_size;
+ 
++	uint32_t direct_base;
++	uint32_t direct_size;
++
+ #ifdef CONFIG_HAS_EARLYSUSPEND
+ 	struct early_suspend	early_suspend;
+ #endif
+diff --git a/drivers/video/sprdfb/sprdfb_dispc.c b/drivers/video/sprdfb/sprdfb_dispc.c
+index 32528e38..577b7613 100644
+--- a/drivers/video/sprdfb/sprdfb_dispc.c
++++ b/drivers/video/sprdfb/sprdfb_dispc.c
+@@ -1252,7 +1252,8 @@ static int32_t sprdfb_dispc_refresh (struct sprdfb_device *dev)
+ 	struct fb_info *fb = dev->fb;
+ 	uint32_t size = 0;
+ 
+-	uint32_t base = fb->fix.smem_start + fb->fix.line_length * fb->var.yoffset;
++	uint32_t base = dev->direct_base ? dev->direct_base :
++		(fb->fix.smem_start + fb->fix.line_length * fb->var.yoffset);
+ 
+ 	pr_debug(KERN_INFO "[LCD] sprdfb: [%s]\n",__FUNCTION__);
+ 
+@@ -1314,6 +1315,12 @@ static int32_t sprdfb_dispc_refresh (struct sprdfb_device *dev)
+ 
+ 		size = (fb->var.xres & 0xffff) | ((fb->var.yres) << 16);
+ 
++		if (dev->direct_base) {
++			unsigned int clean_size = dev->direct_size ? dev->direct_size :
++				(fb->fix.line_length * fb->var.yres);
++			clean_dcache_area((void *)phys_to_virt(base), clean_size);
++			outer_clean_range(base, base + clean_size);
++		}
+ 		dispc_write(base, DISPC_OSD_BASE_ADDR);
+ 		dispc_write(0, DISPC_OSD_DISP_XY);
+ 		dispc_write(size, DISPC_OSD_SIZE_XY);
+diff --git a/drivers/video/sprdfb/sprdfb_main.c b/drivers/video/sprdfb/sprdfb_main.c
+index ea5d2ed5..dcd2f44a 100644
+--- a/drivers/video/sprdfb/sprdfb_main.c
++++ b/drivers/video/sprdfb/sprdfb_main.c
+@@ -340,6 +340,7 @@ static int sprdfb_pan_display(struct fb_var_screeninfo *var, struct fb_info *fb)
+ 		return -1;
+ 	}
+ 
++	dev->direct_base = 0;
+ 	ret = dev->ctrl->refresh(dev);
+ 	if (ret) {
+ 		printk(KERN_ERR "sprdfb: failed to refresh !!!!\n");
+@@ -453,6 +454,34 @@ static int sprdfb_ioctl(struct fb_info *info, unsigned int cmd,
+ 		}
+ 		break;
+ 
++	case SPRD_FB_SET_DIRECT_ADDR:
++	{
++		struct sprd_fb_direct_addr direct_info;
++		if (copy_from_user(&direct_info, argp, sizeof(direct_info))) {
++			result = -EFAULT;
++			break;
++		}
++		if (direct_info.addr == 0) {
++			dev->direct_base = 0;
++			dev->direct_size = 0;
++			result = 0;
++			break;
++		}
++		if (direct_info.addr < SPRD_FB_ION_CARVEOUT_BASE ||
++		    direct_info.addr >= SPRD_FB_ION_CARVEOUT_BASE + SPRD_FB_ION_CARVEOUT_SIZE ||
++		    direct_info.size == 0 ||
++		    direct_info.size > SPRD_FB_ION_CARVEOUT_SIZE ||
++		    direct_info.addr + direct_info.size > SPRD_FB_ION_CARVEOUT_BASE + SPRD_FB_ION_CARVEOUT_SIZE ||
++		    0 == dev->enable) {
++			result = -EINVAL;
++			break;
++		}
++		dev->direct_base = direct_info.addr;
++		dev->direct_size = direct_info.size;
++		result = dev->ctrl->refresh(dev);
++		break;
++	}
++
+ 	default:
+ 		printk(KERN_INFO "sprdfb: [%s]: unknown cmd(%d)\n", __FUNCTION__, cmd);
+ 		break;
+diff --git a/include/video/sprd_fb.h b/include/video/sprd_fb.h
+index 8f823adf..6fc0ca7e 100644
+--- a/include/video/sprd_fb.h
++++ b/include/video/sprd_fb.h
+@@ -78,10 +78,19 @@ int sprdfb_IOdeinit(void);
+ */
+ 
+ 
++struct sprd_fb_direct_addr {
++	unsigned int addr;
++	unsigned int size;
++};
++
++#define SPRD_FB_ION_CARVEOUT_BASE	0x9FE00000UL
++#define SPRD_FB_ION_CARVEOUT_SIZE	0x1000000UL
++
+ #define SPRD_FB_IOCTL_MAGIC 'm'
+ #define SPRD_FB_SET_OVERLAY _IOW(SPRD_FB_IOCTL_MAGIC, 1, unsigned int)
+ #define SPRD_FB_DISPLAY_OVERLAY _IOW(SPRD_FB_IOCTL_MAGIC, 2, unsigned int)
+ #define SPRD_FB_CHANGE_FPS _IOW(SPRD_FB_IOCTL_MAGIC, 3, unsigned int)
+ #define SPRD_FB_IS_REFRESH_DONE _IOW(SPRD_FB_IOCTL_MAGIC, 4, unsigned int)
+ #define SPRD_FB_SET_POWER_MODE _IOW(SPRD_FB_IOCTL_MAGIC, 5, unsigned int)
++#define SPRD_FB_SET_DIRECT_ADDR _IOW(SPRD_FB_IOCTL_MAGIC, 6, struct sprd_fb_direct_addr)
+ #endif
+-- 
+2.53.0
+

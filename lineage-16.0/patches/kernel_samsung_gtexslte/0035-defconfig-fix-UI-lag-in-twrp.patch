@@ -1,0 +1,31 @@
+From e330747c6d9e8c986dff02ece168001371d29d81 Mon Sep 17 00:00:00 2001
+From: Joseph Emmanuel Dayo <joseph.dayo@gmail.com>
+Date: Fri, 21 Feb 2020 09:57:04 +0100
+Subject: [PATCH] defconfig: fix UI lag in twrp
+
+For the recovery kernel, triple buffering needs to be off since TWRP
+does not support it and would result in missing frames causing screen lag
+
+(cherry picked from commit 9082fd4e57e4f1c3557230fd24c087b365a871cf)
+Signed-off-by: steadfasterX <steadfasterX@gmail.com>
+(cherry picked from commit a30ebee1cc3c67b65617a78a3ad4d98a691297d3)
+---
+ arch/arm/configs/gtexslte_twrp_defconfig | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm/configs/gtexslte_twrp_defconfig b/arch/arm/configs/gtexslte_twrp_defconfig
+index 955d2740..8f622b6f 100644
+--- a/arch/arm/configs/gtexslte_twrp_defconfig
++++ b/arch/arm/configs/gtexslte_twrp_defconfig
+@@ -2179,7 +2179,7 @@ CONFIG_FB_VSYNC_SUPPORT=y
+ # CONFIG_FB_DYNAMIC_FREQ_SCALING is not set
+ # CONFIG_FB_USE_MEGACORES_MIPI_DPHY is not set
+ # CONFIG_FB_LOW_RES_SIMU is not set
+-CONFIG_FB_TRIPLE_FRAMEBUFFER=y
++CONFIG_FB_TRIPLE_FRAMEBUFFER=n
+ # CONFIG_EXYNOS_VIDEO is not set
+ CONFIG_BACKLIGHT_LCD_SUPPORT=y
+ # CONFIG_LCD_CLASS_DEVICE is not set
+-- 
+2.53.0
+

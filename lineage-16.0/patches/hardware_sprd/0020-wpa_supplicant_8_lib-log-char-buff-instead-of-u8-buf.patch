@@ -1,0 +1,29 @@
+From c32b6435815dffef89cb9adfdda55b8c25411447 Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sat, 26 Dec 2026 18:08:29 +0300
+Subject: [PATCH] wpa_supplicant_8_lib: log char buff instead of u8 buf in wnm
+ cmd
+
+Change-Id: I1f4177ab0c14dfc770d99cdd9fd5aad069301ed7
+---
+ wpa_supplicant_8_lib/driver_cmd_nl80211.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/wpa_supplicant_8_lib/driver_cmd_nl80211.c b/wpa_supplicant_8_lib/driver_cmd_nl80211.c
+index 3c5abe8..a045a95 100644
+--- a/wpa_supplicant_8_lib/driver_cmd_nl80211.c
++++ b/wpa_supplicant_8_lib/driver_cmd_nl80211.c
+@@ -587,8 +587,8 @@ int wpa_driver_nl80211_driver_cmd_wnm(void *priv, enum wnm_oper oper,
+   if ((ret = ioctl(drv->global->ioctl_sock, SIOCDEVPRIVATE + 1, &ifr)) < 0) {
+     wpa_printf(MSG_ERROR, "%s: failed to issue private commands\n", __func__);
+   } else {
+-    wpa_printf(MSG_DEBUG, "%s %s len = %d, %d", __func__, buf, ret,
+-               strlen(buf));
++    wpa_printf(MSG_DEBUG, "%s %s len = %d, %d", __func__, buff, ret,
++               strlen(buff));
+   }
+ 
+   return ret;
+-- 
+2.53.0
+

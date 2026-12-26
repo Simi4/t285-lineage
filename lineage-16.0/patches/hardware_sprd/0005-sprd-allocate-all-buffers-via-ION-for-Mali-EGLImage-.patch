@@ -1,0 +1,119 @@
+From 64225de0f6f11d1a53022a4b136ad2173f55b36a Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sun, 20 Dec 2026 17:11:14 +0300
+Subject: [PATCH] sprd: allocate all buffers via ION for Mali EGLImage import
+ and fix OverlayNativeWindow for 8.1
+
+---
+ gralloc/scx30g_v2/alloc_device.cpp               | 15 ++++++++++++++-
+ .../OverlayComposer/OverlayNativeWindow.cpp      | 16 ++++++++++++++++
+ 2 files changed, 30 insertions(+), 1 deletion(-)
+
+diff --git a/gralloc/scx30g_v2/alloc_device.cpp b/gralloc/scx30g_v2/alloc_device.cpp
+index 567067e..87604df 100644
+--- a/gralloc/scx30g_v2/alloc_device.cpp
++++ b/gralloc/scx30g_v2/alloc_device.cpp
+@@ -383,6 +383,10 @@ static int gralloc_alloc_framebuffer_locked(alloc_device_t *dev, size_t size, in
+ 		}
+ 
+ #endif
++		if (hnd->share_fd < 0)
++		{
++			hnd->share_fd = dup(hnd->fd);
++		}
+ 	}
+ #endif
+ 
+@@ -394,9 +398,11 @@ static int gralloc_alloc_framebuffer_locked(alloc_device_t *dev, size_t size, in
+ static int gralloc_alloc_framebuffer(alloc_device_t *dev, size_t size, int usage, buffer_handle_t *pHandle)
+ {
+ 	private_module_t *m = reinterpret_cast<private_module_t *>(dev->common.module);
++	ALOGE("GTEXSLTE_FB: enter size=%zu usage=%x fb=%p", size, usage, m->framebuffer);
+ 	pthread_mutex_lock(&m->lock);
+ 	int err = gralloc_alloc_framebuffer_locked(dev, size, usage, pHandle);
+ 	pthread_mutex_unlock(&m->lock);
++	ALOGE("GTEXSLTE_FB: leave err=%d", err);
+ 	return err;
+ }
+ 
+@@ -405,6 +411,7 @@ static int gralloc_alloc_framebuffer(alloc_device_t *dev, size_t size, int usage
+ 
+ static int alloc_device_alloc(alloc_device_t *dev, int w, int h, int format, int usage, buffer_handle_t *pHandle, int *pStride)
+ {
++	ALOGE("GTEXSLTE_ALLOC: w=%d h=%d fmt=%x usage=%x", w, h, format, usage);
+ 	if (!pHandle || !pStride)
+ 	{
+ 		return -EINVAL;
+@@ -525,7 +532,7 @@ static int alloc_device_alloc(alloc_device_t *dev, int w, int h, int format, int
+ #ifndef TARGET_SUPPORT_ADF_DISPLAY
+ #ifndef MALI_600
+ 
+-	if ((usage & GRALLOC_USAGE_HW_FB) && (w != 1 && h != 1))
++	if (0 && (usage & GRALLOC_USAGE_HW_FB) && (w != 1 && h != 1))
+ 	{
+ 		err = gralloc_alloc_framebuffer(dev, size, usage, pHandle);
+ 	}
+@@ -547,6 +554,7 @@ static int alloc_device_alloc(alloc_device_t *dev, int w, int h, int format, int
+ 
+ 	if (err < 0)
+ 	{
++		ALOGE("GTEXSLTE_ALLOC failed: err=%d", err);
+ 		return err;
+ 	}
+ 
+@@ -589,6 +597,7 @@ static int alloc_device_alloc(alloc_device_t *dev, int w, int h, int format, int
+ 	hnd->stride = stride;
+ 
+ 	*pStride = stride;
++	ALOGE("GTEXSLTE_ALLOC success: stride=%zu flags=%x", stride, hnd->flags);
+ 	return 0;
+ }
+ 
+@@ -611,6 +620,10 @@ static int alloc_device_free(alloc_device_t *dev, buffer_handle_t handle)
+ 		int index = ((uintptr_t)hnd->base - (uintptr_t)m->framebuffer->base) / bufferSize;
+ 		m->bufferMask &= ~(1 << index);
+ 		close(hnd->fd);
++		if (hnd->share_fd >= 0 && hnd->share_fd != hnd->fd)
++		{
++			close(hnd->share_fd);
++		}
+ 
+ #if GRALLOC_ARM_UMP_MODULE
+ 
+diff --git a/hwcomposer/OverlayComposer/OverlayNativeWindow.cpp b/hwcomposer/OverlayComposer/OverlayNativeWindow.cpp
+index c901859..fc9422f 100644
+--- a/hwcomposer/OverlayComposer/OverlayNativeWindow.cpp
++++ b/hwcomposer/OverlayComposer/OverlayNativeWindow.cpp
+@@ -65,6 +65,19 @@ bool OverlayNativeWindow::Init()
+     mWindowUsage = mDisplayPlane->getPlaneUsage();
+ 
+     ANativeWindow::setSwapInterval = setSwapInterval;
++    ANativeWindow::dequeueBuffer_DEPRECATED = [](ANativeWindow* w, ANativeWindowBuffer** b) -> int {
++        int fence = -1;
++        return dequeueBuffer(w, b, &fence);
++    };
++    ANativeWindow::lockBuffer_DEPRECATED = [](ANativeWindow*, ANativeWindowBuffer*) -> int {
++        return 0;
++    };
++    ANativeWindow::queueBuffer_DEPRECATED = [](ANativeWindow* w, ANativeWindowBuffer* b) -> int {
++        return queueBuffer(w, b, -1);
++    };
++    ANativeWindow::cancelBuffer_DEPRECATED = [](ANativeWindow* w, ANativeWindowBuffer* b) -> int {
++        return cancelBuffer(w, b, -1);
++    };
+     ANativeWindow::cancelBuffer    = cancelBuffer;
+     ANativeWindow::dequeueBuffer   = dequeueBuffer;
+     ANativeWindow::queueBuffer     = queueBuffer;
+@@ -244,6 +257,9 @@ int OverlayNativeWindow::query(const ANativeWindow* window,
+     //ALOGI("%s %d",__func__,__LINE__);
+ 
+     switch (what) {
++        case NATIVE_WINDOW_IS_VALID:
++            *value = 1;
++            return NO_ERROR;
+         case NATIVE_WINDOW_FORMAT:
+             *value = self->mFormat;
+             return NO_ERROR;
+-- 
+2.53.0
+

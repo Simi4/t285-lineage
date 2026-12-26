@@ -1,0 +1,195 @@
+From 8dc130ad2d2fd413e9d4af09572e3e6fed4db33d Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 22:01:58 +0300
+Subject: [PATCH] sprd: wlan: add libwifi-hal-sprd for HIDL wifi on
+ sc2341/marlin
+
+---
+ wlan/wifi_legacy/Android.mk        |  13 ++-
+ wlan/wifi_legacy/wifi_hal_sprd.cpp | 148 +++++++++++++++++++++++++++++
+ 2 files changed, 160 insertions(+), 1 deletion(-)
+ create mode 100644 wlan/wifi_legacy/wifi_hal_sprd.cpp
+
+diff --git a/wlan/wifi_legacy/Android.mk b/wlan/wifi_legacy/Android.mk
+index 6dbd0a5..1c46f60 100644
+--- a/wlan/wifi_legacy/Android.mk
++++ b/wlan/wifi_legacy/Android.mk
+@@ -9,9 +9,20 @@ LOCAL_SRC_FILES:= \
+     wifi_priv.c
+ 
+ LOCAL_SHARED_LIBRARIES := \
+-    libcutils
++    libcutils liblog
+ 
+ LOCAL_MODULE := libsprd_wifi_priv
+ LOCAL_MODULE_TAGS := optional
+ 
+ include $(BUILD_STATIC_LIBRARY)
++
++include $(CLEAR_VARS)
++LOCAL_MODULE := libwifi-hal-sprd
++LOCAL_MODULE_TAGS := optional
++LOCAL_VENDOR_MODULE := true
++LOCAL_SRC_FILES := wifi_hal_sprd.cpp
++LOCAL_C_INCLUDES := $(LOCAL_PATH) frameworks/opt/net/wifi/libwifi_hal/include
++LOCAL_HEADER_LIBRARIES := libhardware_legacy_headers
++LOCAL_SHARED_LIBRARIES := libcutils liblog
++LOCAL_STATIC_LIBRARIES := libsprd_wifi_priv
++include $(BUILD_STATIC_LIBRARY)
+diff --git a/wlan/wifi_legacy/wifi_hal_sprd.cpp b/wlan/wifi_legacy/wifi_hal_sprd.cpp
+new file mode 100644
+index 0000000..c9ac816
+--- /dev/null
++++ b/wlan/wifi_legacy/wifi_hal_sprd.cpp
+@@ -0,0 +1,148 @@
++#include <hardware_legacy/wifi_hal.h>
++#include <hardware_legacy/wifi.h>
++
++#include <errno.h>
++#include <fcntl.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/socket.h>
++#include <unistd.h>
++
++#include <cutils/log.h>
++
++#include "wifi_priv.h"
++
++namespace {
++
++struct sprd_wifi_info {
++    wifi_interface_handle iface;
++    int exit_sockets[2];
++    bool clean_up;
++    wifi_cleaned_up_handler cleaned_up_handler;
++};
++
++static wifi_error sprd_wifi_initialize(wifi_handle *handle) {
++    if (!handle) {
++        return WIFI_ERROR_UNKNOWN;
++    }
++
++    sprd_wifi_preload_driver();
++
++    if (wifi_load_driver() != 0) {
++        ALOGE("sprd_wifi_hal: failed to load driver");
++        return WIFI_ERROR_UNKNOWN;
++    }
++
++    for (int i = 0; i < 20 && access("/sys/class/net/wlan0", F_OK) != 0; i++) {
++        usleep(250000);
++    }
++
++    sprd_wifi_info *info = (sprd_wifi_info *)calloc(1, sizeof(sprd_wifi_info));
++    if (!info) {
++        return WIFI_ERROR_OUT_OF_MEMORY;
++    }
++
++    if (socketpair(AF_UNIX, SOCK_STREAM, 0, info->exit_sockets) != 0) {
++        ALOGE("sprd_wifi_hal: socketpair failed: %s", strerror(errno));
++        free(info);
++        return WIFI_ERROR_UNKNOWN;
++    }
++
++    *handle = (wifi_handle)info;
++    return WIFI_SUCCESS;
++}
++
++static void sprd_wifi_cleanup(wifi_handle handle, wifi_cleaned_up_handler handler) {
++    if (!handle) {
++        return;
++    }
++
++    sprd_wifi_info *info = (sprd_wifi_info *)handle;
++    info->clean_up = true;
++    info->cleaned_up_handler = handler;
++
++    if (info->exit_sockets[0] >= 0) {
++        TEMP_FAILURE_RETRY(write(info->exit_sockets[0], "E", 1));
++    }
++}
++
++static void sprd_wifi_event_loop(wifi_handle handle) {
++    if (!handle) {
++        return;
++    }
++
++    sprd_wifi_info *info = (sprd_wifi_info *)handle;
++    if (info->exit_sockets[1] >= 0) {
++        char buf[8];
++        TEMP_FAILURE_RETRY(read(info->exit_sockets[1], buf, sizeof(buf)));
++        close(info->exit_sockets[0]);
++        close(info->exit_sockets[1]);
++        info->exit_sockets[0] = -1;
++        info->exit_sockets[1] = -1;
++    }
++
++    if (info->clean_up) {
++        sprd_wifi_after_unload_driver();
++        wifi_cleaned_up_handler handler = info->cleaned_up_handler;
++        if (handler) {
++            handler(handle);
++        }
++        free(info);
++    }
++}
++
++static wifi_error sprd_wifi_get_supported_feature_set(wifi_interface_handle iface, feature_set *set) {
++    if (!set) {
++        return WIFI_ERROR_UNKNOWN;
++    }
++    *set = WIFI_FEATURE_INFRA | WIFI_FEATURE_P2P | WIFI_FEATURE_SOFT_AP;
++    return WIFI_SUCCESS;
++}
++
++static wifi_error sprd_wifi_get_concurrency_matrix(wifi_interface_handle iface, int set_size_max,
++                                                   feature_set set[], int *set_size) {
++    if (!set_size || set_size_max <= 0) {
++        return WIFI_ERROR_UNKNOWN;
++    }
++    if (set) {
++        set[0] = WIFI_FEATURE_INFRA;
++    }
++    *set_size = 1;
++    return WIFI_SUCCESS;
++}
++
++static wifi_error sprd_wifi_get_ifaces(wifi_handle handle, int *num_ifaces,
++                                       wifi_interface_handle **ifaces) {
++    if (!handle || !num_ifaces || !ifaces) {
++        return WIFI_ERROR_UNKNOWN;
++    }
++    sprd_wifi_info *info = (sprd_wifi_info *)handle;
++    *num_ifaces = 1;
++    *ifaces = &info->iface;
++    return WIFI_SUCCESS;
++}
++
++static wifi_error sprd_wifi_get_iface_name(wifi_interface_handle iface, char *name, size_t size) {
++    if (!name || size == 0) {
++        return WIFI_ERROR_UNKNOWN;
++    }
++    strlcpy(name, "wlan0", size);
++    return WIFI_SUCCESS;
++}
++
++}  // namespace
++
++wifi_error init_wifi_vendor_hal_func_table(wifi_hal_fn *fn) {
++    if (!fn) {
++        return WIFI_ERROR_UNKNOWN;
++    }
++
++    fn->wifi_initialize = sprd_wifi_initialize;
++    fn->wifi_cleanup = sprd_wifi_cleanup;
++    fn->wifi_event_loop = sprd_wifi_event_loop;
++    fn->wifi_get_supported_feature_set = sprd_wifi_get_supported_feature_set;
++    fn->wifi_get_concurrency_matrix = sprd_wifi_get_concurrency_matrix;
++    fn->wifi_get_ifaces = sprd_wifi_get_ifaces;
++    fn->wifi_get_iface_name = sprd_wifi_get_iface_name;
++    return WIFI_SUCCESS;
++}
+-- 
+2.53.0
+

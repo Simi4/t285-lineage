@@ -1,0 +1,29 @@
+From be825ce96b3b15bf71c87cecd7aeb44a9f9e6bc5 Mon Sep 17 00:00:00 2001
+From: Joseph Emmanuel Dayo <joseph.dayo@gmail.com>
+Date: Wed, 17 Oct 2018 08:38:29 +0800
+Subject: [PATCH] Use stock compiler for now
+
+(cherry picked from commit bc4d9554215faf0f8ec02d3ce37ea5383623723e)
+(cherry picked from commit ff30c106bfc134558a0cce076d522bf0fc697b59)
+---
+ build_kernel.sh | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/build_kernel.sh b/build_kernel.sh
+index ac2f907a..38b066ba 100644
+--- a/build_kernel.sh
++++ b/build_kernel.sh
+@@ -7,8 +7,8 @@
+ 
+ set -e -o pipefail
+ 
+-# export CROSS_COMPILE=~/android-work/prebuilts/gcc/linux-x86/arm/arm-eabi-4.8/bin/arm-eabi-
+-export CROSS_COMPILE=/home/jedld/linaro/toolchain/bin/arm-linux-gnueabihf-
++export CROSS_COMPILE=~/android-work/prebuilts/gcc/linux-x86/arm/arm-eabi-4.8/bin/arm-eabi-
++# export CROSS_COMPILE=/home/jedld/linaro/toolchain/bin/arm-linux-gnueabihf-
+ export ARCH=arm
+ 
+ PLATFORM=sc8830
+-- 
+2.53.0
+

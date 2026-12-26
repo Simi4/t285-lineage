@@ -1,0 +1,56 @@
+From 34a385482e3e5bff2e0790dc7bf4d4c7deaa73a7 Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Tue, 22 Dec 2026 22:04:27 +0300
+Subject: [PATCH] Revert "debug: trace suspend work and direct resume paths"
+
+This reverts commit 9bc08dff71c73c4a787409bc51da998c1ec91b49.
+---
+ kernel/power/earlysuspend.c | 2 --
+ kernel/power/wakelock.c     | 8 ++++----
+ 2 files changed, 4 insertions(+), 6 deletions(-)
+
+diff --git a/kernel/power/earlysuspend.c b/kernel/power/earlysuspend.c
+index 62629643..a509e112 100644
+--- a/kernel/power/earlysuspend.c
++++ b/kernel/power/earlysuspend.c
+@@ -207,8 +207,6 @@ void earlysuspend_resume_direct(void)
+ 	unsigned long irqflags;
+ 	bool do_resume = false;
+ 
+-	pr_info("earlysuspend: resume_direct called, state=%d\n", state);
+-
+ 	mutex_lock(&early_suspend_lock);
+ 	spin_lock_irqsave(&state_lock, irqflags);
+ 	if (state & SUSPENDED) {
+diff --git a/kernel/power/wakelock.c b/kernel/power/wakelock.c
+index 8b4435df..3451e336 100644
+--- a/kernel/power/wakelock.c
++++ b/kernel/power/wakelock.c
+@@ -338,9 +338,9 @@ static void suspend(struct work_struct *work)
+ 	int entry_event_num;
+ 	struct timespec ts_entry, ts_exit;
+ 
+-	pr_info("suspend: work start\n");
+ 	if (has_wake_lock(WAKE_LOCK_SUSPEND)) {
+-		pr_info("suspend: abort suspend (wakelock held)\n");
++		if (debug_mask & DEBUG_SUSPEND)
++			pr_info("suspend: abort suspend\n");
+ #ifdef CONFIG_HAS_EARLYSUSPEND
+ 		/* Suspend wakelocks are held: the system is effectively awake,
+ 		 * so early-suspended devices must be resumed. */
+@@ -351,10 +351,10 @@ static void suspend(struct work_struct *work)
+ 
+ 	entry_event_num = current_event_num;
+ 	suspend_sys_sync_queue();
+-	pr_info("suspend: enter pm_suspend\n");
++	if (debug_mask & DEBUG_SUSPEND)
++		pr_info("suspend: enter suspend\n");
+ 	getnstimeofday(&ts_entry);
+ 	ret = pm_suspend(requested_suspend_state);
+-	pr_info("suspend: pm_suspend returned %d\n", ret);
+ #ifdef CONFIG_HAS_EARLYSUSPEND
+ 	/* Run late_resume handlers (touch controller, panel, ...) on wake.
+ 	 * Userspace no longer writes "on" to /sys/power/state on resume. */
+-- 
+2.53.0
+

@@ -1,0 +1,50 @@
+From 402666030e5cb68d8018221a5f3e942ef7cb19d4 Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 23:33:32 +0300
+Subject: [PATCH] sprd: wlan: notify wcnd asynchronously on wifi stop to avoid
+ 100ms HAL timeout
+
+---
+ wlan/wifi_legacy/wifi_hal_sprd.cpp | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/wlan/wifi_legacy/wifi_hal_sprd.cpp b/wlan/wifi_legacy/wifi_hal_sprd.cpp
+index f9c15cd..26916b1 100644
+--- a/wlan/wifi_legacy/wifi_hal_sprd.cpp
++++ b/wlan/wifi_legacy/wifi_hal_sprd.cpp
+@@ -6,10 +6,13 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <sys/socket.h>
++#include <thread>
+ #include <unistd.h>
+ 
+ #include <cutils/log.h>
+ 
++#include "wifi_priv.h"
++
+ namespace {
+ 
+ struct sprd_wifi_info {
+@@ -24,6 +27,8 @@ static wifi_error sprd_wifi_initialize(wifi_handle *handle) {
+         return WIFI_ERROR_UNKNOWN;
+     }
+ 
++    sprd_wifi_preload_driver();
++
+     if (wifi_load_driver() != 0) {
+         ALOGE("sprd_wifi_hal: failed to load driver");
+         return WIFI_ERROR_UNKNOWN;
+@@ -79,6 +84,9 @@ static void sprd_wifi_event_loop(wifi_handle handle) {
+ 
+     if (info->clean_up) {
+         wifi_cleaned_up_handler handler = info->cleaned_up_handler;
++        std::thread([]() {
++            sprd_wifi_after_unload_driver();
++        }).detach();
+         if (handler) {
+             handler(handle);
+         }
+-- 
+2.53.0
+

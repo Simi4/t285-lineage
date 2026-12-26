@@ -1,0 +1,36 @@
+From da8889233709d0a0a2a9e2c00946ff13282d5c92 Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Wed, 23 Dec 2026 23:46:41 +0300
+Subject: [PATCH] binder: disable old 32-bit binder ABI
+ (CONFIG_ANDROID_BINDER_IPC_32BIT)
+
+With default y, this kconfig (old 3.10 kconfig ignores explicit
+disables for default-y bools) forced the legacy 32-bit binder wire
+format while Oreo userspace (libhwbinder) always uses the 64-bit
+format. binder_fd_array_object (hidl ashmem allocator replies) was
+misread, so every hidl_memory/fd transfer failed with
+FAILED_TRANSACTION - this crashed AudioFX and broke audio effects.
+
+Remove the 'default y' so the option is off unless selected.
+---
+ drivers/android/Kconfig | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/drivers/android/Kconfig b/drivers/android/Kconfig
+index 4d4cdc1a..4b5b6314 100644
+--- a/drivers/android/Kconfig
++++ b/drivers/android/Kconfig
+@@ -32,9 +32,8 @@ config ANDROID_BINDER_DEVICES
+ 	  therefore logically separated from the other devices.
+ 
+ config ANDROID_BINDER_IPC_32BIT
+-	bool
++	bool "Enable old 32-bit binder ABI"
+ 	depends on !64BIT && ANDROID_BINDER_IPC
+-	default y
+ 	---help---
+ 	  The Binder API has been changed to support both 32 and 64bit
+ 	  applications in a mixed environment.
+-- 
+2.53.0
+

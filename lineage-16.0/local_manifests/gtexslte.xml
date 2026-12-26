@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remove-project name="LineageOS/android_external_chromium-webview_prebuilt_arm64" />
+  <remove-project name="LineageOS/android_external_chromium-webview_prebuilt_x86" />
+  <remove-project name="LineageOS/android_external_chromium-webview_prebuilt_x86_64" />
+
+  <project path="kernel/samsung/gtexslte" name="smt285/kernel_samsung_gtexslte" remote="github" revision="f5ec431ee2969eda3df9eca0c722a12768ae88cf" />
+  <project path="device/samsung/gtexslte" name="smt285/device_samsung_gtexslte" remote="github" revision="041d21a87f9d30e435717d5d99df2e2f1cbf8c25" />
+  <project path="vendor/samsung/gtexslte" name="smt285/vendor_samsung_gtexslte" remote="github" revision="072f20caed4b26e596e3c0688bd1bddef3b2d8dd" />
+  <project path="hardware/sprd" name="smt285/hardware_sprd" remote="github" revision="4b2822902786e9c901e51171fd95fb53010da5de" />
+</manifest>

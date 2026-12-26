@@ -1,0 +1,39 @@
+From b1c96a563a2c67ddee316fd4b34a2dde3c4d7834 Mon Sep 17 00:00:00 2001
+From: Simi4 <Simi4@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 22:14:08 +0300
+Subject: [PATCH] gtexslte: Android 9 port fixes
+
+Change-Id: I31037eed0ecd5c4c42ff28fd1a6e2592d04fef5a
+---
+ services/surfaceflinger/SurfaceFlinger.cpp | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/services/surfaceflinger/SurfaceFlinger.cpp b/services/surfaceflinger/SurfaceFlinger.cpp
+index f513b9f..a8a03b7 100644
+--- a/services/surfaceflinger/SurfaceFlinger.cpp
++++ b/services/surfaceflinger/SurfaceFlinger.cpp
+@@ -317,6 +317,21 @@ SurfaceFlinger::SurfaceFlinger() : SurfaceFlinger(SkipInitialization) {
+     }
+     ALOGV("Primary Display Orientation is set to %2d.", SurfaceFlinger::primaryDisplayOrientation);
+ 
++    int32_t hwrotation = property_get_int32("ro.sf.hwrotation", 0);
++    switch (hwrotation / 90) {
++        case 1:
++            SurfaceFlinger::primaryDisplayOrientation = DisplayState::eOrientation90;
++            break;
++        case 2:
++            SurfaceFlinger::primaryDisplayOrientation = DisplayState::eOrientation180;
++            break;
++        case 3:
++            SurfaceFlinger::primaryDisplayOrientation = DisplayState::eOrientation270;
++            break;
++        default:
++            break;
++    }
++
+     mPrimaryDispSync.init(SurfaceFlinger::hasSyncFramework, SurfaceFlinger::dispSyncPresentTimeOffset);
+ 
+     // debugging stuff...
+-- 
+2.53.0
+

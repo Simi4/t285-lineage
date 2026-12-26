@@ -1,0 +1,25 @@
+From 7f73ca29936859e95f9c8b266db8d84e44356ca7 Mon Sep 17 00:00:00 2001
+From: Simi4 <Simi4@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 22:14:06 +0300
+Subject: [PATCH] gtexslte: Android 9 port fixes
+
+Change-Id: I5470e52904e2979ff6d3cae40ba9477a2849d46d
+---
+ rootdir/etc/ld.config.legacy.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/rootdir/etc/ld.config.legacy.txt b/rootdir/etc/ld.config.legacy.txt
+index ca6aafe..1e7088a 100644
+--- a/rootdir/etc/ld.config.legacy.txt
++++ b/rootdir/etc/ld.config.legacy.txt
+@@ -14,6 +14,7 @@ dir.legacy = /sbin
+ dir.postinstall = /postinstall
+ 
+ [legacy]
++enable.target.sdk.version = true
+ namespace.default.isolated = false
+ 
+ namespace.default.search.paths  = /system/${LIB}
+-- 
+2.53.0
+

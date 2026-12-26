@@ -1,0 +1,39 @@
+From 1c7f5bf3c538fc29938d5c2049dd551935682376 Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 21:05:27 +0300
+Subject: [PATCH] gtexslte: disable PIC for kernel build and set
+ androidboot.hardware=sc8830
+
+---
+ Makefile                            | 1 +
+ arch/arm/configs/gtexslte_defconfig | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/Makefile b/Makefile
+index 19aebb27..bebb703d 100644
+--- a/Makefile
++++ b/Makefile
+@@ -370,6 +370,7 @@ LINUXINCLUDE    := \
+ KBUILD_CPPFLAGS := -D__KERNEL__
+ 
+ KBUILD_CFLAGS   := -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs \
++		   -fno-pic \
+ 		   -fno-strict-aliasing -fno-common \
+ 		   -Werror-implicit-function-declaration \
+ 		   -Wno-format-security \
+diff --git a/arch/arm/configs/gtexslte_defconfig b/arch/arm/configs/gtexslte_defconfig
+index bdd85bb4..ea29abd1 100644
+--- a/arch/arm/configs/gtexslte_defconfig
++++ b/arch/arm/configs/gtexslte_defconfig
+@@ -559,7 +559,7 @@ CONFIG_CMDLINE_FROM_BOOTLOADER=y
+ # also just set CONFIG_CMDLINE_EXTEND=y
+ # and configure CONFIG_CMDLINE="your cmdline".
+ CONFIG_CMDLINE_EXTEND=y
+-CONFIG_CMDLINE="androidboot.selinux=permissive"
++CONFIG_CMDLINE="androidboot.selinux=permissive androidboot.hardware=sc8830"
+ 
+ # CONFIG_CMDLINE_FORCE is not set
+ # CONFIG_XIP_KERNEL is not set
+-- 
+2.53.0
+

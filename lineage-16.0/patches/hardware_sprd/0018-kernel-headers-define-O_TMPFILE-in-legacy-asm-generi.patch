@@ -1,0 +1,31 @@
+From 2c21479dd3aeae84db0278242acf859d45a79b5b Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sat, 26 Dec 2026 17:47:01 +0300
+Subject: [PATCH] kernel-headers: define O_TMPFILE in legacy
+ asm-generic/fcntl.h for Pie fortify
+
+Change-Id: I95264fa916bec4f5372d9113ace2b24f70f1c0b9
+---
+ kernel-headers/include/asm-generic/fcntl.h | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/kernel-headers/include/asm-generic/fcntl.h b/kernel-headers/include/asm-generic/fcntl.h
+index a48937d..b49344e 100644
+--- a/kernel-headers/include/asm-generic/fcntl.h
++++ b/kernel-headers/include/asm-generic/fcntl.h
+@@ -84,6 +84,12 @@
+ #define O_PATH		010000000
+ #endif
+ 
++#ifndef __O_TMPFILE
++#define __O_TMPFILE 020000000
++#endif
++#ifndef O_TMPFILE
++#define O_TMPFILE (__O_TMPFILE | O_DIRECTORY)
++#endif
+ #ifndef O_NDELAY
+ #define O_NDELAY	O_NONBLOCK
+ #endif
+-- 
+2.53.0
+

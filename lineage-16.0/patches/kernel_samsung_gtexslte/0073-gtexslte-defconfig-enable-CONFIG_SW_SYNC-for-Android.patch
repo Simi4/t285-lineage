@@ -1,0 +1,27 @@
+From 62028050f664aac31432775588eeb08f3da27da1 Mon Sep 17 00:00:00 2001
+From: Simi4 <Simi4@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 13:50:17 +0300
+Subject: [PATCH] gtexslte: defconfig enable CONFIG_SW_SYNC for Android 9
+ libsync
+
+Change-Id: Idce98279ae878ccfd50c2c616649dee9a47bc699
+---
+ arch/arm/configs/gtexslte_defconfig | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm/configs/gtexslte_defconfig b/arch/arm/configs/gtexslte_defconfig
+index fee34d53..3f8b54a1 100644
+--- a/arch/arm/configs/gtexslte_defconfig
++++ b/arch/arm/configs/gtexslte_defconfig
+@@ -2839,7 +2839,7 @@ CONFIG_SEC_OOM_KILLER=y
+ CONFIG_SEC_DEBUG_LMK_MEMINFO=y
+ # CONFIG_ANDROID_INTF_ALARM_DEV=y
+ CONFIG_SYNC=y
+-# CONFIG_SW_SYNC is not set
++CONFIG_SW_SYNC=y
+ CONFIG_ION=y
+ # CONFIG_ION_TEST is not set
+ # CONFIG_ION_DUMMY is not set
+-- 
+2.53.0
+

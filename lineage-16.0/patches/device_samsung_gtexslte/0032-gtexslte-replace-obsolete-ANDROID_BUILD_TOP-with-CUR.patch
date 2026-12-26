@@ -1,0 +1,27 @@
+From 434e1a4f46891ef8b78c09b01c9c553903ce1ce8 Mon Sep 17 00:00:00 2001
+From: Simi4 <Simi4@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 14:55:50 +0300
+Subject: [PATCH] gtexslte: replace obsolete ANDROID_BUILD_TOP with CURDIR for
+ Android 9
+
+Change-Id: I67d525996e46cf6c2a19243764ba6bf17a3d0908
+---
+ BoardConfig.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 2e558ae..048db25 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -127,7 +127,7 @@ TARGET_VARIANT_CONFIG := gtexslte_defconfig
+ TARGET_SELINUX_CONFIG := gtexslte_defconfig
+ BOARD_KERNEL_IMAGE_NAME := zImage
+ TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-linux-androideabi-
+-KERNEL_TOOLCHAIN := $(ANDROID_BUILD_TOP)/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9/bin
++KERNEL_TOOLCHAIN := $(CURDIR)/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9/bin
+ NEED_KERNEL_MODULE_ROOT := true
+ BOARD_CUSTOM_BOOTIMG := true
+ BOARD_CUSTOM_BOOTIMG_MK := $(LOCAL_PATH)/mkbootimg.mk
+-- 
+2.53.0
+

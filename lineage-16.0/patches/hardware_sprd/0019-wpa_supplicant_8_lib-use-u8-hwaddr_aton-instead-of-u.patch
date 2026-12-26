@@ -1,0 +1,54 @@
+From 44f6be83bf9054f4dfc0c4ae91a920013fe03bf6 Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sat, 26 Dec 2026 17:54:33 +0300
+Subject: [PATCH] wpa_supplicant_8_lib: use u8/hwaddr_aton instead of u8
+ pointer sign/format mismatches
+
+Change-Id: I00ad8f83a91a79c1ffa65ffb7d1635d851890f98
+---
+ wpa_supplicant_8_lib/driver_cmd_nl80211.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/wpa_supplicant_8_lib/driver_cmd_nl80211.c b/wpa_supplicant_8_lib/driver_cmd_nl80211.c
+index 630254e..3c5abe8 100644
+--- a/wpa_supplicant_8_lib/driver_cmd_nl80211.c
++++ b/wpa_supplicant_8_lib/driver_cmd_nl80211.c
+@@ -389,7 +389,7 @@ int wpa_driver_nl80211_driver_cmd(void *priv, char *cmd, char *buf,
+       ret = os_snprintf(buf, buf_len, "OK");
+     } else if (os_strncasecmp(cmd, "WHITE_ADD", 9) == 0) {
+       wpa_printf(MSG_INFO, "%s", cmd);
+-      char addr[ETH_ALEN];
++      u8 addr[ETH_ALEN];
+       hwaddr_aton(cmd+10, addr);
+       add = 1;
+       i = 0;
+@@ -420,7 +420,7 @@ int wpa_driver_nl80211_driver_cmd(void *priv, char *cmd, char *buf,
+       ret = os_snprintf(buf, buf_len, "OK");
+     } else if (os_strncasecmp(cmd, "WHITE_DEL", 9) == 0 ) {
+       wpa_printf(MSG_INFO, "%s", cmd);
+-      char addr[ETH_ALEN];
++      u8 addr[ETH_ALEN];
+       hwaddr_aton(cmd+10, addr);
+       i = 0;
+       acl = hostapd->conf->accept_mac;
+@@ -500,7 +500,7 @@ int wpa_driver_nl80211_driver_cmd(void *priv, char *cmd, char *buf,
+         ret = os_snprintf(buf, buf_len, "OK");
+     } else if (os_strncasecmp(cmd, "BLOCK ", 6) == 0) {
+         u8 mac_addr[ETH_ALEN];
+-        if(sscanf(cmd+6, MACSTR, &mac_addr[0], &mac_addr[1], &mac_addr[2], &mac_addr[3], &mac_addr[4], &mac_addr[5]) != 6)
++        if(hwaddr_aton(cmd+6, mac_addr) != 0)
+             return -1;
+         if(android_priv_cmd(priv, cmd) < 0)
+             return -1;
+@@ -509,7 +509,7 @@ int wpa_driver_nl80211_driver_cmd(void *priv, char *cmd, char *buf,
+         ret = os_snprintf(buf, buf_len, "OK");
+     } else if (os_strncasecmp(cmd, "UNBLOCK ", 8) == 0) {
+         u8 mac_addr[ETH_ALEN];
+-        if(sscanf(cmd+8, MACSTR, &mac_addr[0], &mac_addr[1], &mac_addr[2], &mac_addr[3], &mac_addr[4], &mac_addr[5]) != 6)
++        if(hwaddr_aton(cmd+8, mac_addr) != 0)
+             return -1;
+         if(android_priv_cmd(priv, cmd) < 0)
+             return -1;
+-- 
+2.53.0
+

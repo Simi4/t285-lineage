@@ -1,0 +1,40 @@
+From e86acc9f1674bb393838e1f1f05ab2a24d0517d3 Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sun, 20 Dec 2026 13:48:32 +0300
+Subject: [PATCH] sprd: add nativewindow/include path for gralloc and
+ hwcomposer
+
+---
+ gralloc/scx30g_v2/Android.mk | 3 ++-
+ hwcomposer/Android.mk        | 1 +
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/gralloc/scx30g_v2/Android.mk b/gralloc/scx30g_v2/Android.mk
+index 59ae43b..036749e 100644
+--- a/gralloc/scx30g_v2/Android.mk
++++ b/gralloc/scx30g_v2/Android.mk
+@@ -46,7 +46,8 @@ LOCAL_C_INCLUDES := \
+ 	hardware/sprd/kernel-headers/include \
+ 	hardware/sprd/kernel-headers/include/video \
+ 	frameworks/native/libs/arect/include \
+-	frameworks/native/libs/nativebase/include
++	frameworks/native/libs/nativebase/include \
++	frameworks/native/libs/nativewindow/include
+ 
+ 
+ LOCAL_EXPORT_C_INCLUDE_DIRS := \
+diff --git a/hwcomposer/Android.mk b/hwcomposer/Android.mk
+index 1bc624c..f3e9c91 100644
+--- a/hwcomposer/Android.mk
++++ b/hwcomposer/Android.mk
+@@ -52,6 +52,7 @@ LOCAL_C_INCLUDES += \
+ 	$(TOP)/hardware/sprd/libgpu/include \
+ 	$(TOP)/hardware/sprd/libmemion \
+ 	frameworks/native/libs/nativebase/include \
++	frameworks/native/libs/nativewindow/include \
+ 
+ LOCAL_MODULE := hwcomposer.$(TARGET_BOARD_PLATFORM)
+ LOCAL_CFLAGS:= -DLOG_TAG=\"SPRDHWComposer\"
+-- 
+2.53.0
+

@@ -1,0 +1,35 @@
+From f9e364694a2d950af96c7ca49f4feab2b290c048 Mon Sep 17 00:00:00 2001
+From: Simi4 <Simi4@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 13:39:35 +0300
+Subject: [PATCH] gtexslte: patch prebuilt camera HAL gralloc handle base
+ offset (32 to 48)
+
+Change-Id: I0014af03fe7a01cf3aa6fcfc981eb67f4ec05000
+---
+ proprietary/lib/hw/camera.sc8830.so | Bin 9214048 -> 9214048 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+diff --git a/proprietary/lib/hw/camera.sc8830.so b/proprietary/lib/hw/camera.sc8830.so
+index 29ae636fe947eeb74f58f8b5364ca9af68e9ddcf..be406fccbd9bdea47930f4dbac0fea89571bf48f 100644
+GIT binary patch
+delta 635
+zcmWmBNmq>l0D$58?$@pEO-jg^QYf<q88ZtZa~eeEe5g=nib%AwvFQg`I*xPt1GVuh
+z?k~9KwELDGi)Z)l-psGxVTRH1+&@8nHaGfFkPTX^qS-i8JsVFq{Ec%;((_@uHcHKh
+zsj#sv4vWIdx@cxF8#I^8f956H)6ra<NzBF5W%bcSkW3JgN0NLBC?rLiA{J20LP{uQ
+z5oIi92}>zw8OvG0N>;I&3f53b6>F)chIOoG1GUt#kxgu73tQR7c6Lxt1C2DXlV*0Y
+zn?3AhANy(H00%k5VUBQ=V;rZI6P)A}ZJg!|XKCjg=efW|E^(PFba0hUy6C2dYxHuR
+z8}xCLTioUjce%%X`gy?rM-O?#V+I&xh$lSd8N-b5oEN<06|Z^2Ti)@WQO5YdN5=WY
+SXD0Z<BwzV96C|g4zyAZNUX@q?
+
+delta 635
+zcmWmB%T`SR0DxibvpeOS5Fv6aiE>w|TyiHQDfe6C-limqq7;!ZGBN1^3@yuAy+BPo
+z#d(6WR<k|qGx%oz?9crE6J{74&-okVWpkpR`PrbUESiZk<umbA&A)g-VR|l1S4OG1
+zFcsD|$6-NOS`|(AW`p`-`LEnWYdV^ZGl|)Fs;D}e2$Bgxa!Ha$J_|{arhr8(W(kEX
+zWf?^*X9X)MW)-U`VGV0p$9gtUN*Nm|XA>1{W($>6v6XFXX9qjk#cuXcO%1i|rH*<U
+z*vEbjaF9k0ahM|<<rv2~!AVZh#A(iOmS)b;!g*S`KpX8`<Pw*;!d0$uog3Wb7Psl(
+z4tMF~9`|{`Lmu&%Cv@@u&r_b!O%KoM<pq7b<Q4r4@R~OaGQ?ZnG0X_>8D)$Qd}N$Y
+Sd}e|#O!Ad)(?Rlk$B%iLU6oM)
+
+-- 
+2.53.0
+

@@ -1,0 +1,59 @@
+From 5756e166d5b80972f4ac34f560c58d373691f0bb Mon Sep 17 00:00:00 2001
+From: Simi4 <Simi4@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 23:50:16 +0300
+Subject: [PATCH] sdcard: mount sdcardfs runtime views directly (3.10 kernel
+ ignores remount gid/mask)
+
+Change-Id: I4783de0113b718e5ec01e722b44b8c8df87c6280
+---
+ sdcard/sdcard.cpp | 31 +++----------------------------
+ 1 file changed, 3 insertions(+), 28 deletions(-)
+
+diff --git a/sdcard/sdcard.cpp b/sdcard/sdcard.cpp
+index dc36596..5dc7163 100644
+--- a/sdcard/sdcard.cpp
++++ b/sdcard/sdcard.cpp
+@@ -121,37 +121,12 @@ static bool sdcardfs_setup(const std::string& source_path, const std::string& de
+     return false;
+ }
+ 
+-static bool sdcardfs_setup_bind_remount(const std::string& source_path, const std::string& dest_path,
+-                                        gid_t gid, mode_t mask) {
+-    std::string opts = android::base::StringPrintf("mask=%d,gid=%d", mask, gid);
+-
+-    if (mount(source_path.c_str(), dest_path.c_str(), nullptr,
+-            MS_BIND, nullptr) != 0) {
+-        PLOG(ERROR) << "failed to bind mount sdcardfs filesystem";
+-        return false;
+-    }
+-
+-    if (mount(source_path.c_str(), dest_path.c_str(), "none",
+-            MS_REMOUNT | MS_NOSUID | MS_NODEV | MS_NOEXEC | MS_NOATIME, opts.c_str()) != 0) {
+-        PLOG(ERROR) << "failed to mount sdcardfs filesystem";
+-        if (umount2(dest_path.c_str(), MNT_DETACH))
+-            PLOG(WARNING) << "Failed to unmount bind";
+-        return false;
+-    }
+-
+-    return true;
+-}
+-
+-static bool sdcardfs_setup_secondary(const std::string& default_path, const std::string& source_path,
++static bool sdcardfs_setup_secondary(__unused const std::string& default_path, const std::string& source_path,
+                                      const std::string& dest_path, uid_t fsuid, gid_t fsgid,
+                                      bool multi_user, userid_t userid, gid_t gid, mode_t mask,
+                                      bool derive_gid, bool default_normal, bool use_esdfs) {
+-    if (use_esdfs) {
+-        return sdcardfs_setup(source_path, dest_path, fsuid, fsgid, multi_user, userid, gid, mask,
+-                              derive_gid, default_normal, use_esdfs);
+-    } else {
+-        return sdcardfs_setup_bind_remount(default_path, dest_path, gid, mask);
+-    }
++    return sdcardfs_setup(source_path, dest_path, fsuid, fsgid, multi_user, userid, gid, mask,
++                          derive_gid, default_normal, use_esdfs);
+ }
+ 
+ static void run_sdcardfs(const std::string& source_path, const std::string& label, uid_t uid,
+-- 
+2.53.0
+

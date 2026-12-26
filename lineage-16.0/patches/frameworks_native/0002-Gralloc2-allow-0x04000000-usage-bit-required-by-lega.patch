@@ -1,0 +1,27 @@
+From cc10539603997fb80bba5b0bd943dd114e4195d6 Mon Sep 17 00:00:00 2001
+From: Simi4 <Simi4@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 22:45:31 +0300
+Subject: [PATCH] Gralloc2: allow 0x04000000 usage bit required by legacy Sprd
+ camera HAL
+
+Change-Id: Ie4b8872b92675d51cb69d1aa2ceb57ff6cfd25d5
+---
+ libs/ui/Gralloc2.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libs/ui/Gralloc2.cpp b/libs/ui/Gralloc2.cpp
+index 918251f..3016585 100644
+--- a/libs/ui/Gralloc2.cpp
++++ b/libs/ui/Gralloc2.cpp
+@@ -43,7 +43,7 @@ uint64_t getValid10UsageBits() {
+             bits = bits | bit;
+         }
+         // TODO(b/72323293, b/72703005): Remove these additional bits
+-        bits = bits | (1 << 10) | (1 << 13);
++        bits = bits | (1 << 10) | (1 << 13) | 0x04000000ULL;
+ 
+ #ifdef ADDNL_GRALLOC_10_USAGE_BITS
+         uint64_t addnl_bits = static_cast<uint64_t>(ADDNL_GRALLOC_10_USAGE_BITS);
+-- 
+2.53.0
+

@@ -1,0 +1,30 @@
+From ca5d7852442da2fae2e9855c50031d9a599e6f01 Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Tue, 22 Dec 2026 22:04:41 +0300
+Subject: [PATCH] earlysuspend: drop debug prints from direct-resume path
+
+---
+ kernel/power/earlysuspend.c | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/kernel/power/earlysuspend.c b/kernel/power/earlysuspend.c
+index a509e112..4816ef93 100644
+--- a/kernel/power/earlysuspend.c
++++ b/kernel/power/earlysuspend.c
+@@ -216,12 +216,9 @@ void earlysuspend_resume_direct(void)
+ 	spin_unlock_irqrestore(&state_lock, irqflags);
+ 
+ 	if (do_resume) {
+-		pr_info("earlysuspend: direct resume, state was suspended\n");
+ 		list_for_each_entry_reverse(pos, &early_suspend_handlers, link) {
+-			if (pos->resume != NULL) {
++			if (pos->resume != NULL)
+ 				pos->resume(pos);
+-				printk("-------- resume %pf \n", pos->resume);
+-			}
+ 		}
+ 	}
+ 
+-- 
+2.53.0
+

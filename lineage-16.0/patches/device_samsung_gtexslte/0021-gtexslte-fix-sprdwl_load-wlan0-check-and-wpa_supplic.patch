@@ -1,0 +1,53 @@
+From 9543a25a88989406e9928cac1efb77720fe45e33 Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 22:48:59 +0300
+Subject: [PATCH] gtexslte: fix sprdwl_load wlan0 check and wpa_supplicant
+ startup args
+
+---
+ init.wifi.rc   |  4 +++-
+ sprdwl_load.sh | 10 +++++++---
+ 2 files changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/init.wifi.rc b/init.wifi.rc
+index 59cd49e..58dc164 100755
+--- a/init.wifi.rc
++++ b/init.wifi.rc
+@@ -62,8 +62,10 @@ service dhcpcd_bt-pan /system/bin/dhcpcd -ABKL
+     disabled
+     oneshot
+ 
+-service wpa_supplicant /vendor/bin/hw/wpa_supplicant
++service wpa_supplicant /vendor/bin/hw/wpa_supplicant -iwlan0 -Dnl80211 -c/data/misc/wifi/wpa_supplicant.conf -O/data/misc/wifi/sockets -e/data/misc/wifi/entropy.bin -g@android:wpa_wlan0
+     class main
++    user wifi
++    group wifi inet
+     socket wpa_wlan0 dgram 660 wifi wifi
+     disabled
+     oneshot
+diff --git a/sprdwl_load.sh b/sprdwl_load.sh
+index d21ad73..7857bf6 100644
+--- a/sprdwl_load.sh
++++ b/sprdwl_load.sh
+@@ -1,11 +1,15 @@
+ #!/system/bin/sh
+ 
+-for i in $(seq 1 30); do
+-    if [ -d /sys/module/sprdwl ]; then
++for i in $(seq 1 40); do
++    if [ -d /sys/class/net/wlan0 ]; then
+         exit 0
+     fi
+-    insmod /lib/modules/sprdwl.ko && exit 0
++    if [ -d /sys/module/sprdwl ]; then
++        rmmod sprdwl
++    fi
++    insmod /lib/modules/sprdwl.ko
+     sleep 0.5
+ done
+ 
++[ -d /sys/class/net/wlan0 ] && exit 0
+ exit 1
+-- 
+2.53.0
+

@@ -1,0 +1,23 @@
+From b87f56b7544a8217978d26a97669587f31fddb56 Mon Sep 17 00:00:00 2001
+From: Simi4 <Simi4@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 13:39:37 +0300
+Subject: [PATCH] cameraserver: preload libatomicshim for legacy vendor camera
+ libraries
+
+Change-Id: I824ebe1b05a6dbc5c1e91c5317b7486fc7d84784
+---
+ camera/cameraserver/cameraserver.rc | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/camera/cameraserver/cameraserver.rc b/camera/cameraserver/cameraserver.rc
+index a9aae0b..dc759bc 100644
+--- a/camera/cameraserver/cameraserver.rc
++++ b/camera/cameraserver/cameraserver.rc
+@@ -5,3 +5,4 @@ service cameraserver /system/bin/cameraserver
+     ioprio rt 4
+     writepid /dev/cpuset/camera-daemon/tasks /dev/stune/top-app/tasks
+     rlimit rtprio 10 10
++    setenv LD_PRELOAD /system/lib/libatomicshim.so
+-- 
+2.53.0
+

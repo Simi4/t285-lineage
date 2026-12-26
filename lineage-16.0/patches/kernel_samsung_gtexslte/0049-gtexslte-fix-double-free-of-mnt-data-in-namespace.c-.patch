@@ -1,0 +1,68 @@
+From 083ac6cbdcfe387c1244cbe474d4d540df2a1c17 Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 17:43:02 +0300
+Subject: [PATCH] gtexslte: fix double-free of mnt->data in namespace.c and
+ sdcardfs init
+
+---
+ fs/namespace.c     | 2 --
+ fs/sdcardfs/main.c | 3 ++-
+ fs/sync.c          | 1 +
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/fs/namespace.c b/fs/namespace.c
+index 28610e73..dec4501d 100644
+--- a/fs/namespace.c
++++ b/fs/namespace.c
+@@ -799,7 +799,6 @@ vfs_kern_mount(struct file_system_type *type, int flags, const char *name, void
+ 
+ 	root = mount_fs(type, flags, name, &mnt->mnt, data);
+ 	if (IS_ERR(root)) {
+-		kfree(mnt->mnt.data);
+ 		free_vfsmnt(mnt);
+ 		return ERR_CAST(root);
+ 	}
+@@ -897,7 +896,6 @@ static struct mount *clone_mnt(struct mount *old, struct dentry *root,
+ 	return mnt;
+ 
+  out_free:
+-	kfree(mnt->mnt.data);
+ 	free_vfsmnt(mnt);
+ 	return ERR_PTR(err);
+ }
+diff --git a/fs/sdcardfs/main.c b/fs/sdcardfs/main.c
+index fe5eb939..c283c422 100755
+--- a/fs/sdcardfs/main.c
++++ b/fs/sdcardfs/main.c
+@@ -140,7 +140,7 @@ int parse_options_remount(struct super_block *sb, char *options, int silent,
+ 	char *p;
+ 	substring_t args[MAX_OPT_ARGS];
+ 	int option;
+-	int debug;
++	int debug = 0;
+ 
+ 	if (!options)
+ 		return 0;
+@@ -269,6 +269,7 @@ static int sdcardfs_read_super(struct vfsmount *mnt, struct super_block *sb,
+ 	}
+ 
+ 	sb_info = sb->s_fs_info;
++	INIT_LIST_HEAD(&sb_info->list);
+ 	/* parse options */
+ 	err = parse_options(sb, raw_data, silent, &debug, mnt_opt, &sb_info->options);
+ 	if (err) {
+diff --git a/fs/sync.c b/fs/sync.c
+index 39b3cad2..631ddb07 100644
+--- a/fs/sync.c
++++ b/fs/sync.c
+@@ -351,6 +351,7 @@ static int do_fsync(unsigned int fd, int datasync)
+ no_async:
+ #endif
+ 
++		fsync_t = ktime_get();
+ 		ret = vfs_fsync(f.file, datasync);
+ 		fdput(f);
+ 		fsync_diff = ktime_sub(ktime_get(), fsync_t);
+-- 
+2.53.0
+

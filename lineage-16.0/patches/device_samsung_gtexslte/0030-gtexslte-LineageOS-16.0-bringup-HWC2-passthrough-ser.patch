@@ -1,0 +1,151 @@
+From e9d1caf3a1def802b70bab1384bd61e625389c0d Mon Sep 17 00:00:00 2001
+From: Simi4 <Simi4@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 13:50:04 +0300
+Subject: [PATCH] gtexslte: LineageOS 16.0 bringup (HWC2 passthrough service,
+ mapper HIDL entry, lmkd minfree, camera provider legacy)
+
+Change-Id: I09725e2b1bf5066cddd3378751fea652cf6b9675
+---
+ BoardConfig.mk                                |   5 ++++-
+ device_gtexslte.mk                            |   8 +++++---
+ libs/libshims/Android.mk                      |   7 -------
+ .../libatomicshim.c}                          |   0
+ libs/prebuilt/libatomicshim.so                | Bin 0 -> 5460 bytes
+ manifest.xml                                  |  18 ++++++++++++++++++
+ 6 files changed, 27 insertions(+), 11 deletions(-)
+ rename libs/{libshims/atomic_shim.c => prebuilt/libatomicshim.c} (100%)
+ create mode 100644 libs/prebuilt/libatomicshim.so
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 2ca0932..2e558ae 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -1,4 +1,4 @@
+-	USE_CAMERA_STUB := true
++	USE_CAMERA_STUB := false
+ 
+ LOCAL_PATH := device/samsung/gtexslte
+ TARGET_ARCH := arm
+@@ -278,3 +278,6 @@ TARGET_NEEDS_PLATFORM_TEXT_RELOCATIONS := true
+ 
+ # SELinux
+ SERVICES_WITHOUT_SELINUX_DOMAIN := true
++
++# Legacy non-Treble device on Pie: keep VNDK disabled so vendor blobs link system libs
++PRODUCT_USE_VNDK := false
+diff --git a/device_gtexslte.mk b/device_gtexslte.mk
+index 5b4215f..2579dfc 100644
+--- a/device_gtexslte.mk
++++ b/device_gtexslte.mk
+@@ -164,6 +164,7 @@ PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
+  	android.hardware.graphics.allocator@2.0-impl \
+  	android.hardware.graphics.allocator@2.0-service \
+  	android.hardware.graphics.composer@2.1-impl \
++	android.hardware.graphics.composer@2.1-service \
+  	android.hardware.graphics.mapper@2.0-impl \
+  	android.hardware.keymaster@3.0-impl \
+  	android.hardware.light@2.0-impl \
+@@ -177,11 +178,11 @@ PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
+  	android.hardware.vibrator@1.0-impl \
+  	android.hardware.wifi@1.0-service \
+  	android.system.net.netd@1.0 \
+-  	camera.device@1.0-impl-legacy \
+-	libatomicshim
++  	camera.device@1.0-impl-legacy
+ 
+  PRODUCT_COPY_FILES += \
+- 	$(LOCAL_PATH)/manifest.xml:system/vendor/manifest.xml
++ 	$(LOCAL_PATH)/manifest.xml:system/vendor/manifest.xml \
++	$(LOCAL_PATH)/libs/prebuilt/libatomicshim.so:system/lib/libatomicshim.so
+ 
+ # Graphics & HWC
+ PRODUCT_PACKAGES += \
+@@ -298,6 +299,7 @@ PRODUCT_COPY_FILES += \
+ 	# enable Google-specific location features,
+ 	# like NetworkLocationProvider and LocationCollector
+ PRODUCT_PROPERTY_OVERRIDES += \
++	ro.lmk.use_minfree_levels=true \
+ 	ro.com.google.locationfeatures=1 \
+ 	ro.com.google.networklocation=1 \
+ 	ro.sys.sdcardfs=true \
+diff --git a/libs/libshims/Android.mk b/libs/libshims/Android.mk
+index f8e951e..4baf7b5 100644
+--- a/libs/libshims/Android.mk
++++ b/libs/libshims/Android.mk
+@@ -41,10 +41,3 @@ LOCAL_MODULE_TAGS := optional
+ LOCAL_MODULE_CLASS := SHARED_LIBRARIES
+ include $(BUILD_SHARED_LIBRARY)
+ 
+-include $(CLEAR_VARS)
+-LOCAL_SRC_FILES := atomic_shim.c
+-LOCAL_SHARED_LIBRARIES := libc
+-LOCAL_MODULE := libatomicshim
+-LOCAL_MODULE_TAGS := optional
+-LOCAL_MODULE_CLASS := SHARED_LIBRARIES
+-include $(BUILD_SHARED_LIBRARY)
+diff --git a/libs/libshims/atomic_shim.c b/libs/prebuilt/libatomicshim.c
+similarity index 100%
+rename from libs/libshims/atomic_shim.c
+rename to libs/prebuilt/libatomicshim.c
+diff --git a/libs/prebuilt/libatomicshim.so b/libs/prebuilt/libatomicshim.so
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b94d4c3fa8954c5ef5e1bc077f457acb1b827e5
+GIT binary patch
+literal 5460
+zcmeHL-)kII6h5=rY|=I+HAyk8+6-yMt&-VnOsJ_(+tiIh6EIalL3U?%hwk9+PMn#P
+z{6LJBLf`C*f`5ey_Cc`jUr=ct3O?2cCDa#}f(@vw-#5FL43jms55CAAa^{}zoO92;
+zIWu?RyC1!JF{^2sDCv=;C^Q4-pTl^>q<2Pi=|gNt1|<O(V@mJArpDXagK-o^l#T#X
+z8E0)(A7&s&dqt@DgVBm#9}>Af-qJO=sa%)w7>0j}bB#BC_Df8SN-!VJWyBAfpYql{
+z->Rkxb}d!0Ywufbv{Gx2bNEN65E{nLM={zV{5<d%z|-ycIgGbMcoA5`W>q`~JPW+k
+z&fmazErdS<z6<<JJN`As2Jp!?{sALiQ6NX9(Y#Ab4<K6BX#NzzV%AEoW0!KK?^Nw#
+z&aM@su9CISWtK|OEYyj*95?DQiyy4ou9YjAUNq!d70dKGhSaQzWA0l+P4j%mwIpYi
+zOy87TuHbn&&o^BkE^Mq~7h3<HSGKE$=ZN4H$P>`R&;jTXXju4dQJBZ?l;2Drl;7qd
+zXg?Hfm#uHEekEV7<u}Xq2f0r#?MN!t(6sp-G&}ilo4%3kSa#s-t?YZd@y(TmPWjFB
+z0r@vS3F^<~H_ET5HO94HV}dz@-#29F_h6MHSfwAUY~7OjR_8hQAAe5fz&ST=Uc=sY
+z^WWw-^52y=%6*N2p0V=sj*NeNKCyj%N0#>XH&E9mWI|q$?c@28th}h*kyCO{J0<n8
+z>?rnq1N-h=k3DSFjE8DIO1-^aKOJ<g(|g$K>xul{Tar3nZCAP-=yssnfo=!79q4wT
+z+ktKex*hn>J3yY11mPeb0mTjY#x5{<%0nnQ$8R7fgBX8-GKWI`$DBW!O^1Btv1MU?
+z{+ym%SbFP>K4Z)oYx?w5dUh&3{gR$sajiDZIuoo<{=<DBSuQ)3lAbowY2b{3hiRDw
+zTeQ<Kd(Td0ByqSe)2|(h4aY~dW7<<aW7=`;MC@c@V*f6~o;bMblc@1B30NR4Zq2&@
+z-T`Q_gglEe%)QCM!`yowILy7@1`cy?8#v6pH-W?4`*Ywh_a@g4bMM>0VeWk&Sad%4
+zUK-5?4V{k`{)>jrM+--2X;Dstu3mU&DYN+ce3TylKY6(rzP09yQFN+Rs|EwSU5w1~
+zqG9^JYZq313%Imi^L$qfyXIT&iWoJ=w~WiRRf8Yj<Q2>HY^T;rTd#^yHobCyOk8M)
+z;gvDjHw&=TxLyr#a97ZJ9gp;!L>9kM-VKEBwA5tAC>NnTzs%!Vrrv?A?h<%*cy6C-
+z`<TZwPURU_0vO1fc=FzXc|7~n*V-6Ea28pU`BeUf@Z3;;R7K!p4&_}abGV=2ZVh*A
+zJX6FJ=J9^xLnx;QejSGTv4KfZrRiq=zvc1%gmb2#fnZ`%*%%q4&O({1B#AuUcPUZ-
+z$1ymt=8E!PKwe4#jB0<Yu-Q8$KJpmk{SRwV>8e6i4`7OqAE1~j0<6qpB<~9DMz3;0
+HTU6fP{evKq
+
+literal 0
+HcmV?d00001
+
+diff --git a/manifest.xml b/manifest.xml
+index c0cdd0d..93f0e28 100644
+--- a/manifest.xml
++++ b/manifest.xml
+@@ -56,4 +56,22 @@
+             <instance>legacy/0</instance>
+         </interface>
+     </hal>
++    <hal format="hidl">
++        <name>android.hardware.graphics.composer</name>
++        <transport>hwbinder</transport>
++        <version>2.1</version>
++        <interface>
++            <name>IComposer</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.graphics.mapper</name>
++        <transport arch="32">passthrough</transport>
++        <version>2.0</version>
++        <interface>
++            <name>IMapper</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
+ </manifest>
+-- 
+2.53.0
+

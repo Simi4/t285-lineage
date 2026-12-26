@@ -1,0 +1,23 @@
+From b108f676cf77b3382bdc656d220f4392166536d6 Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 22:26:23 +0300
+Subject: [PATCH] gtexslte: remove stale vendor/build.prop in non-Treble layout
+
+---
+ AndroidBoard.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/AndroidBoard.mk b/AndroidBoard.mk
+index 49c130e..905a09e 100644
+--- a/AndroidBoard.mk
++++ b/AndroidBoard.mk
+@@ -8,5 +8,5 @@ include $(CLEAR_VARS)
+ LOCAL_MODULE := gtexslte_firmware_symlink
+ LOCAL_MODULE_TAGS := optional
+ LOCAL_MODULE_CLASS := ETC
+-LOCAL_POST_INSTALL_CMD := mkdir -p $(TARGET_OUT)/etc && ln -sfn /vendor/etc/firmware $(TARGET_OUT)/etc/firmware
++LOCAL_POST_INSTALL_CMD := mkdir -p $(TARGET_OUT)/etc && ln -sfn /vendor/etc/firmware $(TARGET_OUT)/etc/firmware && rm -f $(TARGET_OUT_VENDOR)/build.prop
+ include $(BUILD_PHONY_PACKAGE)
+-- 
+2.53.0
+

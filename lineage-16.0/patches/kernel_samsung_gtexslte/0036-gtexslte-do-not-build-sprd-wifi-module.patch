@@ -1,0 +1,27 @@
+From 85fb0298289d276f6ee594c371eec813be34bcb8 Mon Sep 17 00:00:00 2001
+From: steadfasterX <steadfasterX@gmail.com>
+Date: Thu, 19 Mar 2020 14:34:22 +0100
+Subject: [PATCH] gtexslte: do not build sprd wifi module
+
+handled by device tree
+
+Signed-off-by: steadfasterX <steadfasterX@gmail.com>
+---
+ arch/arm/configs/gtexslte_defconfig | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/arm/configs/gtexslte_defconfig b/arch/arm/configs/gtexslte_defconfig
+index 955d2740..88fa3a62 100644
+--- a/arch/arm/configs/gtexslte_defconfig
++++ b/arch/arm/configs/gtexslte_defconfig
+@@ -1491,6 +1491,7 @@ CONFIG_USB_NET_RNDIS_WLAN=y
+ # WIFI Configuration (Broadcom)
+ #
+ CONFIG_WLAN=y
++# CONFIG_SC2331 is not set
+ CONFIG_SC2331_MEM_ALLOC=y
+ #CONFIG_BCM43454 is not set
+ #CONFIG_WLAN_SDIO is not set
+-- 
+2.53.0
+

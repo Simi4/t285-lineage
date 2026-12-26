@@ -1,0 +1,31 @@
+From 87a164fb591574ab4ec32e0e84b7c634a2ee475e Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Wed, 23 Dec 2026 23:30:52 +0300
+Subject: [PATCH] defconfig: drop CONFIG_ANDROID_BINDER_IPC_32BIT
+
+Oreo userspace (libhwbinder) always uses the 64-bit binder wire format;
+the 32-bit compat mode misreads hidl objects (e.g. binder_fd_array_object
+in IAllocator::allocate replies), which broke every ashmem hidl_memory
+transfer: AudioFX crashed, effects could not initialize.
+
+With the compat mode off the kernel parses FDA/PTR objects correctly.
+---
+ arch/arm/configs/gtexslte_defconfig | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm/configs/gtexslte_defconfig b/arch/arm/configs/gtexslte_defconfig
+index fee34d53..7c4a8e57 100644
+--- a/arch/arm/configs/gtexslte_defconfig
++++ b/arch/arm/configs/gtexslte_defconfig
+@@ -2827,7 +2827,7 @@ CONFIG_STAGING=y
+ #
+ CONFIG_ANDROID=y
+ CONFIG_ANDROID_BINDER_IPC=y
+-CONFIG_ANDROID_BINDER_IPC_32BIT=y
++# CONFIG_ANDROID_BINDER_IPC_32BIT is not set
+ CONFIG_ASHMEM=y
+ CONFIG_ANDROID_LOGGER=y
+ CONFIG_ANDROID_TIMED_OUTPUT=y
+-- 
+2.53.0
+

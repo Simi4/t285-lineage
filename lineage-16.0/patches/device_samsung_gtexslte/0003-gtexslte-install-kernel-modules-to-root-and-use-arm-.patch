@@ -1,0 +1,28 @@
+From 68bf554fad60ebbd02d8b98c1916bd2555acc940 Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sun, 20 Dec 2026 11:53:29 +0300
+Subject: [PATCH] gtexslte: install kernel modules to root and use arm-eabi-4.8
+ toolchain
+
+---
+ BoardConfig.mk | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 5cf5db2..8d9b8b3 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -127,7 +127,9 @@ TARGET_KERNEL_CONFIG := gtexslte_defconfig
+ TARGET_VARIANT_CONFIG := gtexslte_defconfig
+ TARGET_SELINUX_CONFIG := gtexslte_defconfig
+ BOARD_KERNEL_IMAGE_NAME := zImage
+-TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-linux-androideabi-
++TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-eabi-
++KERNEL_TOOLCHAIN := $(ANDROID_BUILD_TOP)/prebuilts/gcc/linux-x86/arm/arm-eabi-4.8/bin
++NEED_KERNEL_MODULE_ROOT := true
+ # BOARD_MKBOOTIMG_ARGS := --base 0 --pagesize 2048
+ BOARD_CUSTOM_BOOTIMG_MK := $(LOCAL_PATH)/mkbootimg.mk
+ 
+-- 
+2.53.0
+

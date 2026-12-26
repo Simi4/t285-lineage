@@ -1,0 +1,32 @@
+From 067634d88e7aba3144d729fe3682b05860d8c53a Mon Sep 17 00:00:00 2001
+From: steadfasterX <steadfasterX@gmail.com>
+Date: Thu, 19 Mar 2020 18:31:17 +0100
+Subject: [PATCH] gtexslte: cleanup temp files
+
+Signed-off-by: steadfasterX <steadfasterX@gmail.com>
+---
+ external_module/wifi/.tmp_versions/sprdwl.mod | 2 --
+ external_module/wifi/Module.symvers           | 2 --
+ 2 files changed, 4 deletions(-)
+ delete mode 100644 external_module/wifi/.tmp_versions/sprdwl.mod
+ delete mode 100644 external_module/wifi/Module.symvers
+
+diff --git a/external_module/wifi/.tmp_versions/sprdwl.mod b/external_module/wifi/.tmp_versions/sprdwl.mod
+deleted file mode 100644
+index e952d884..00000000
+--- a/external_module/wifi/.tmp_versions/sprdwl.mod
++++ /dev/null
+@@ -1,2 +0,0 @@
+-/home/jedld/omni/kernel/samsung/gtexslte/external_module/wifi/sprdwl.ko
+-/home/jedld/omni/kernel/samsung/gtexslte/external_module/wifi/wlan_core.o /home/jedld/omni/kernel/samsung/gtexslte/external_module/wifi/wlan_fifo.o /home/jedld/omni/kernel/samsung/gtexslte/external_module/wifi/wlan_msg_q.o /home/jedld/omni/kernel/samsung/gtexslte/external_module/wifi/wlan_cmd.o /home/jedld/omni/kernel/samsung/gtexslte/external_module/wifi/wlan_npi.o /home/jedld/omni/kernel/samsung/gtexslte/external_module/wifi/wlan_hostapd_conf.o /home/jedld/omni/kernel/samsung/gtexslte/external_module/wifi/wlan_cfg80211.o /home/jedld/omni/kernel/samsung/gtexslte/external_module/wifi/wlan_tcp.o /home/jedld/omni/kernel/samsung/gtexslte/external_module/wifi/wlan_wapi.o /home/jedld/omni/kernel/samsung/gtexslte/external_module/wifi/wlan_qos.o
+diff --git a/external_module/wifi/Module.symvers b/external_module/wifi/Module.symvers
+deleted file mode 100644
+index 23229a5f..00000000
+--- a/external_module/wifi/Module.symvers
++++ /dev/null
+@@ -1,2 +0,0 @@
+-0xaa07e27d	wlan_module_exit	/home/jedld/omni/kernel/samsung/gtexslte/external_module/wifi/sprdwl	EXPORT_SYMBOL_GPL
+-0x3178cafb	wlan_module_init	/home/jedld/omni/kernel/samsung/gtexslte/external_module/wifi/sprdwl	EXPORT_SYMBOL_GPL
+-- 
+2.53.0
+

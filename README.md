@@ -7,6 +7,13 @@ model; not the Wi-Fi-only SM-T280). It starts from the smt285 / jedld device tre
 > **Status: beta.** Built and tested on one SM-T285 (EUR, bootloader T285XXS0ARJ2).
 > Not yet confirmed: **SIM / LTE / calls**, GPS fix, and the final `orig-kernel` fallback package.
 
+## Work in progress: LineageOS 16.0 (Android 9 Pie) — `gtexslte`
+
+An experimental **LineageOS 16.0 (Android 9 Pie)** port on top of our 15.1 v31 work. On the test SM-T285 it boots to a working desktop with **correct screen orientation, working touchscreen and hardware keys, stable USB ADB, sound/music playback, and working camera preview + JPEG photo saving**; Wi-Fi turns on and brings up `wlan0` (re-adding the Wi-Fi network manually). SELinux runs permissive; LTE/Bluetooth are out of scope.
+
+- Status, fixes explanation, build instructions & patch table: **[lineage-16.0/README.md](lineage-16.0/README.md)**
+- Full source patch series (12 repositories): `lineage-16.0/patches/`
+
 ## New in this fork: LineageOS 15.1 (Android 8.1) — v31
 
 Alongside the LineageOS 14.1 kit below, this fork documents our experimental **LineageOS 15.1 (Android 8.1 Oreo)** build **v31** for the same **SM-T285 (`gtexslte`)** — featuring a zero-copy direct display scanout path, **working back-camera preview and photo capture**, tuned interactive governor and VNSWAP swap.
