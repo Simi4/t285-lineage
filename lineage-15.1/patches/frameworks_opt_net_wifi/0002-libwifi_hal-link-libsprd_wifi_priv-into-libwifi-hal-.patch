@@ -1,0 +1,35 @@
+From ae8d9a5a3e76e1d48c1342d8ae0c7982d39cf065 Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 22:11:27 +0300
+Subject: [PATCH 2/2] libwifi_hal: link libsprd_wifi_priv into libwifi-hal for
+ sc2341
+
+Change-Id: I74c7b2f2659aee7e09e869f8df0b0ddbf0237a7e
+---
+ libwifi_hal/Android.mk | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/libwifi_hal/Android.mk b/libwifi_hal/Android.mk
+index 862e7c3..902eb2d 100644
+--- a/libwifi_hal/Android.mk
++++ b/libwifi_hal/Android.mk
+@@ -107,6 +107,7 @@ else ifeq ($(BOARD_WLAN_DEVICE), MediaTek)
+   LIB_WIFI_HAL := libwifi-hal-mt66xx
+ else ifeq ($(BOARD_WLAN_DEVICE), sc2341)
+   LIB_WIFI_HAL := libwifi-hal-sprd
++  VENDOR_WHOLE_STATIC_LIBRARIES := libsprd_wifi_priv
+ endif
+ 
+ # The WiFi HAL that you should be linking.
+@@ -130,7 +131,7 @@ LOCAL_SHARED_LIBRARIES := \
+ LOCAL_SRC_FILES := \
+     driver_tool.cpp \
+     hal_tool.cpp
+-LOCAL_WHOLE_STATIC_LIBRARIES := $(LIB_WIFI_HAL) libwifi-hal-common
++LOCAL_WHOLE_STATIC_LIBRARIES := $(LIB_WIFI_HAL) $(VENDOR_WHOLE_STATIC_LIBRARIES) libwifi-hal-common
+ include $(BUILD_SHARED_LIBRARY)
+ 
+ # Test utilities (e.g. mock classes) for libwifi-hal
+-- 
+2.53.0
+

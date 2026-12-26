@@ -1,0 +1,42 @@
+From 524ffe78b83597964e2962000231e92a2cfdadd7 Mon Sep 17 00:00:00 2001
+From: Joseph Emmanuel Dayo <joseph.dayo@gmail.com>
+Date: Sun, 3 Sep 2017 08:02:45 +0800
+Subject: [PATCH 31/72] Add a few more build tweaks
+
+Change-Id: Ifcb43976e0c50140bbd58118c26c11e175a0f5d7
+(cherry picked from commit 601c54df3c4d3b6b615485c3d7e3454b87ece7ca)
+(cherry picked from commit ce5e9aa19f7290b63c36c23a70d21c923edda924)
+---
+ arch/arm/configs/gtexslte_defconfig | 2 +-
+ drivers/gpu/mali400/Kbuild          | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm/configs/gtexslte_defconfig b/arch/arm/configs/gtexslte_defconfig
+index 38b963a47..955d27407 100644
+--- a/arch/arm/configs/gtexslte_defconfig
++++ b/arch/arm/configs/gtexslte_defconfig
+@@ -1159,7 +1159,7 @@ CONFIG_MALI_PLATFORM_SC8830=y
+ CONFIG_USES_MALI_MP2_GPU=y
+ # CONFIG_MALI450 is not set
+ # CONFIG_MALI400_DEBUG is not set
+-CONFIG_MALI400_PROFILING=y
++# CONFIG_MALI400_PROFILING=y
+ # CONFIG_MALI400_INTERNAL_PROFILING is not set
+ # CONFIG_MALI400_UMP is not set
+ # CONFIG_MALI_DVFS is not set
+diff --git a/drivers/gpu/mali400/Kbuild b/drivers/gpu/mali400/Kbuild
+index 22d82ac44..e90bcbe09 100644
+--- a/drivers/gpu/mali400/Kbuild
++++ b/drivers/gpu/mali400/Kbuild
+@@ -21,7 +21,7 @@ MALI_PP_SCHEDULER_KEEP_SUB_JOB_STARTS_ALIGNED ?= 0
+ MALI_PP_SCHEDULER_FORCE_NO_JOB_OVERLAP_BETWEEN_APPS ?= 0
+ MALI_UPPER_HALF_SCHEDULING ?= 1
+ MALI_ENABLE_CPU_CYCLES ?= 0
+-BUILD ?= release
++BUILD = release
+ 
+ # For customer releases the Linux Device Drivers will be provided as ARM proprietary and GPL releases:
+ # The ARM proprietary product will only include the license/proprietary directory
+-- 
+2.53.0
+

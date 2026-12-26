@@ -1,0 +1,43 @@
+From 1010a1b78e6c269a7bd5d2392b735325c1f31641 Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Thu, 24 Dec 2026 21:11:01 +0300
+Subject: [PATCH 70/72] Revert binder ABI experiments: kernel stays on 32-bit
+ ABI (v27)
+
+Fix for hidl FDA mismatch is done in userspace libhwbinder instead.
+---
+ arch/arm/configs/gtexslte_defconfig | 2 +-
+ drivers/android/Kconfig             | 3 ++-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm/configs/gtexslte_defconfig b/arch/arm/configs/gtexslte_defconfig
+index 7c4a8e57c..fee34d53d 100644
+--- a/arch/arm/configs/gtexslte_defconfig
++++ b/arch/arm/configs/gtexslte_defconfig
+@@ -2827,7 +2827,7 @@ CONFIG_STAGING=y
+ #
+ CONFIG_ANDROID=y
+ CONFIG_ANDROID_BINDER_IPC=y
+-# CONFIG_ANDROID_BINDER_IPC_32BIT is not set
++CONFIG_ANDROID_BINDER_IPC_32BIT=y
+ CONFIG_ASHMEM=y
+ CONFIG_ANDROID_LOGGER=y
+ CONFIG_ANDROID_TIMED_OUTPUT=y
+diff --git a/drivers/android/Kconfig b/drivers/android/Kconfig
+index 4b5b63146..4d4cdc1a6 100644
+--- a/drivers/android/Kconfig
++++ b/drivers/android/Kconfig
+@@ -32,8 +32,9 @@ config ANDROID_BINDER_DEVICES
+ 	  therefore logically separated from the other devices.
+ 
+ config ANDROID_BINDER_IPC_32BIT
+-	bool "Enable old 32-bit binder ABI"
++	bool
+ 	depends on !64BIT && ANDROID_BINDER_IPC
++	default y
+ 	---help---
+ 	  The Binder API has been changed to support both 32 and 64bit
+ 	  applications in a mixed environment.
+-- 
+2.53.0
+

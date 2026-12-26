@@ -1,0 +1,36 @@
+From 9d0b8e80402be52050df492e0994017a166b37d5 Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Thu, 24 Dec 2026 21:43:50 +0300
+Subject: [PATCH] binder_kernel.h: drop _pad in binder_fd_array_object for
+ 32-bit ABI
+
+With BINDER_IPC_32BIT (32-bit userspace on 32-bit kernel with
+CONFIG_ANDROID_BINDER_IPC_32BIT) binder_size_t is 32-bit, so the kernel
+struct binder_fd_array_object has no padding field (16 bytes). The
+unconditional __u32 _pad added 4 extra bytes (20 bytes), shifting
+num_fds/parent/parent_offset and causing every hidl_memory/fd transfer
+(e.g. ashmem allocator replies) to fail with FAILED_TRANSACTION.
+That crashed AudioFX via EffectBufferHalHidl.
+
+Change-Id: Ifef0403874533efab747458054302fec6ad94dcf
+---
+ include/hwbinder/binder_kernel.h | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/include/hwbinder/binder_kernel.h b/include/hwbinder/binder_kernel.h
+index 48da770..aa07292 100644
+--- a/include/hwbinder/binder_kernel.h
++++ b/include/hwbinder/binder_kernel.h
+@@ -90,7 +90,9 @@ enum {
+  */
+ struct binder_fd_array_object {
+ 	struct binder_object_header	hdr;
++#ifndef BINDER_IPC_32BIT
+ 	__u32			_pad; /* hdr is 4 bytes, ensure 8-byte alignment of next fields */
++#endif
+ 	binder_size_t		num_fds;
+ 	binder_size_t		parent; /* index of parent in objects array */
+ 	binder_size_t		parent_offset; /* offset of pointer in parent */
+-- 
+2.53.0
+

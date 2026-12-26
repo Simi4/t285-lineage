@@ -1,0 +1,41 @@
+From 4faf6d186c37b7518a7bc77b016dcc34d1f7b762 Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 21:42:38 +0300
+Subject: [PATCH 16/28] gtexslte: use degas-mkbootimg for OTA repacking so dt
+ and signature are preserved
+
+---
+ BoardConfig.mk | 3 ++-
+ mkbootimg.mk   | 2 +-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index f68857d..fd55cdc 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -130,7 +130,8 @@ BOARD_KERNEL_IMAGE_NAME := zImage
+ TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-linux-androideabi-
+ KERNEL_TOOLCHAIN := $(ANDROID_BUILD_TOP)/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9/bin
+ NEED_KERNEL_MODULE_ROOT := true
+-# BOARD_MKBOOTIMG_ARGS := --base 0 --pagesize 2048
++BOARD_MKBOOTIMG_ARGS := --signature $(LOCAL_PATH)/seandroid.img
++export MKBOOTIMG := $(HOST_OUT_EXECUTABLES)/degas-mkbootimg
+ BOARD_CUSTOM_BOOTIMG_MK := $(LOCAL_PATH)/mkbootimg.mk
+ 
+ # #
+diff --git a/mkbootimg.mk b/mkbootimg.mk
+index a4a1fb0..a5afe49 100644
+--- a/mkbootimg.mk
++++ b/mkbootimg.mk
+@@ -15,7 +15,7 @@ $(INSTALLED_RAMDISK_TARGET): | $(TARGET_KERNEL_MODULES)
+ 
+ $(INSTALLED_BOOTIMAGE_TARGET): $(MKBOOTIMG_TOOL) $(INTERNAL_BOOTIMAGE_FILES) $(INSTALLED_DTIMAGE_TARGET) $(INSTALLED_SEANDROID_IMAGE)
+ 	$(call pretty,"Target boot image: $@  ${MKBOOTIMG_TOOL} ${INTERNAL_BOOTIMAGE_ARGS} ${BOARD_MKBOOTIMG_ARGS}")
+-	$(hide) $(MKBOOTIMG_TOOL) $(INTERNAL_BOOTIMAGE_ARGS) $(BOARD_MKBOOTIMG_ARGS) --dt $(INSTALLED_DTIMAGE_TARGET) --signature $(INSTALLED_SEANDROID_IMAGE) --output $@
++	$(hide) $(MKBOOTIMG_TOOL) $(INTERNAL_BOOTIMAGE_ARGS) $(BOARD_MKBOOTIMG_ARGS) --dt $(INSTALLED_DTIMAGE_TARGET) --output $@
+ 	$(hide) $(call assert-max-image-size,$@,$(BOARD_BOOTIMAGE_PARTITION_SIZE),raw)
+ 	@echo -e ${CL_CYN}"Made boot image: $@"${CL_RST}
+ 
+-- 
+2.53.0
+

@@ -1,0 +1,98 @@
+From 26448b7e79ae8d8eb6129c7683146eced4d5d8c5 Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 22:02:00 +0300
+Subject: [PATCH 18/28] gtexslte: declare IWifi HAL in manifest and preload
+ sprdwl at boot
+
+---
+ BoardConfig.mk     |  1 -
+ device_gtexslte.mk |  3 +++
+ init.wifi.rc       |  6 ++++++
+ manifest.xml       |  9 +++++++++
+ sprdwl_load.sh     | 11 +++++++++++
+ 5 files changed, 29 insertions(+), 1 deletion(-)
+ create mode 100644 sprdwl_load.sh
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index ff1660d..2ca0932 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -110,7 +110,6 @@ WIFI_DRIVER_FW_PATH_PARAM   := "/data/misc/wifi/fwpath"
+ WIFI_DRIVER_FW_PATH_STA     := "sta_mode"
+ WIFI_DRIVER_FW_PATH_P2P     := "p2p_mode"
+ WIFI_DRIVER_FW_PATH_AP      := "ap_mode"
+-WIFI_DRIVER_MODULE_PATH     := "/lib/modules/sprdwl.ko"
+ WIFI_DRIVER_MODULE_NAME     := "sprdwl"
+ BOARD_HAVE_SAMSUNG_WIFI 		:= true
+ 
+diff --git a/device_gtexslte.mk b/device_gtexslte.mk
+index 80f6b7a..cb4a6a4 100644
+--- a/device_gtexslte.mk
++++ b/device_gtexslte.mk
+@@ -267,6 +267,9 @@ PRODUCT_PACKAGES += \
+ 	degas-mkbootimg \
+ 	gtexslte_firmware_symlink
+ 
++PRODUCT_COPY_FILES += \
++	device/samsung/gtexslte/sprdwl_load.sh:system/vendor/bin/sprdwl_load.sh
++
+ # Permissions
+ PERMISSION_XML_FILES := \
+ 	frameworks/native/data/etc/handheld_core_hardware.xml \
+diff --git a/init.wifi.rc b/init.wifi.rc
+index d3bfe2c..59cd49e 100755
+--- a/init.wifi.rc
++++ b/init.wifi.rc
+@@ -50,6 +50,12 @@ service download /vendor/bin/download
+     group system shell wifi bluetooth
+     oneshot
+ 
++service sprdwl_load /system/bin/sh /vendor/bin/sprdwl_load.sh
++    class late_start
++    user root
++    group root
++    oneshot
++
+ # bluetooth dhcp config
+ service dhcpcd_bt-pan /system/bin/dhcpcd -ABKL
+     class main
+diff --git a/manifest.xml b/manifest.xml
+index 0b05603..4902c3e 100644
+--- a/manifest.xml
++++ b/manifest.xml
+@@ -29,6 +29,15 @@
+             <instance>slot2</instance>
+         </interface>
+     </hal>
++    <hal format="hidl">
++        <name>android.hardware.wifi</name>
++        <transport>hwbinder</transport>
++        <version>1.0</version>
++        <interface>
++            <name>IWifi</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
+     <hal format="hidl">
+         <name>android.hardware.wifi.supplicant</name>
+         <transport>hwbinder</transport>
+diff --git a/sprdwl_load.sh b/sprdwl_load.sh
+new file mode 100644
+index 0000000..d21ad73
+--- /dev/null
++++ b/sprdwl_load.sh
+@@ -0,0 +1,11 @@
++#!/system/bin/sh
++
++for i in $(seq 1 30); do
++    if [ -d /sys/module/sprdwl ]; then
++        exit 0
++    fi
++    insmod /lib/modules/sprdwl.ko && exit 0
++    sleep 0.5
++done
++
++exit 1
+-- 
+2.53.0
+

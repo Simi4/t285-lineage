@@ -17,3 +17,4 @@
 /kernel-cve/*
 !/kernel-cve/drop-list.txt
 !/kernel-cve/applied-cves.txt
+!/lineage-15.1/

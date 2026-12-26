@@ -1,0 +1,106 @@
+From 3ba432c0adde4906cd7bb004ebf9972abb412b02 Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sun, 20 Dec 2026 11:38:07 +0300
+Subject: [PATCH 01/28] gtexslte: initial LineageOS 15.1 bringup (graphics
+ flags, mali module, wifi packages)
+
+---
+ BoardConfig.mk     | 11 ++++++++---
+ cm.dependencies    |  8 +-------
+ device_gtexslte.mk | 12 ++++++++----
+ 3 files changed, 17 insertions(+), 14 deletions(-)
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index b97dba8..21e5416 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -64,6 +64,11 @@ TARGET_GPU_PLATFORM := utgard
+ TARGET_USE_PREBUILT_GRALLOC := false
+ SOC_SCX30G_V2 := true
+ 
++TARGET_USES_ION := true
++USE_OPENGL_RENDERER := true
++TARGET_USES_GRALLOC1 := true
++TARGET_UPDATED_MALI := true
++
+ SF_START_GRAPHICS_ALLOCATOR_SERVICE := true
+ 
+ #1080 hw acceleration
+@@ -130,10 +135,10 @@ BOARD_CUSTOM_BOOTIMG_MK := $(LOCAL_PATH)/mkbootimg.mk
+ SC9830_MODULES:
+ 	mkdir -p $(PRODUCT_OUT)/root/lib/modules
+ 	mkdir -p $(PRODUCT_OUT)/recovery/root/lib/modules
+-	make -C $(TARGET_KERNEL_SOURCE)/external_module/wifi KDIR=$(KERNEL_OUT) clean
++	make -C $(TARGET_KERNEL_SOURCE)/external_module/mali MALI_PLATFORM=sc8830 BUILD=release KDIR=$(KERNEL_OUT)
+ 	make -C $(TARGET_KERNEL_SOURCE)/external_module/wifi KDIR=$(KERNEL_OUT)
+-	cp $(TARGET_KERNEL_SOURCE)/external_module/wifi/*.ko $(PRODUCT_OUT)/root/lib/modules
+-	cp $(TARGET_KERNEL_SOURCE)/external_module/wifi/*.ko $(PRODUCT_OUT)/recovery/root/lib/modules
++	find -L $(TARGET_KERNEL_SOURCE)/external_module -name "*.ko" -exec cp -f {} $(PRODUCT_OUT)/root/lib/modules \;
++	find -L $(TARGET_KERNEL_SOURCE)/external_module -name "*.ko" -exec cp -f {} $(PRODUCT_OUT)/recovery/root/lib/modules \;
+ 
+ TARGET_KERNEL_MODULES := SC9830_MODULES
+ 
+diff --git a/cm.dependencies b/cm.dependencies
+index 67dfa59..fe51488 100644
+--- a/cm.dependencies
++++ b/cm.dependencies
+@@ -1,7 +1 @@
+-[
+-	{
+-		"remote": "github",
+-		"repository": "CyanogenMod/android_external_stlport",
+-		"target_path": "external/stlport"
+-	}
+-]
++[]
+diff --git a/device_gtexslte.mk b/device_gtexslte.mk
+index 4aa397c..1d1f70a 100644
+--- a/device_gtexslte.mk
++++ b/device_gtexslte.mk
+@@ -137,6 +137,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
+ 		ro.adb.secure=0 \
+ 		ro.secure=0 \
+ 		persist.sys.usb.config=mtp,adb \
++		persist.media.treble_omx=false \
+ 		ro.cmlegal.url=https://lineageos.org/legal \
+ 		ro.lineageoms.version=$(LINEAGE_VERSION)
+ 
+@@ -160,6 +161,8 @@ PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
+  	android.hardware.configstore@1.0-impl \
+  	android.hardware.drm@1.0-impl \
+  	android.hardware.gnss@1.0-impl \
++ 	android.hardware.graphics.allocator@2.0-impl \
++ 	android.hardware.graphics.allocator@2.0-service \
+  	android.hardware.graphics.composer@2.1-impl \
+  	android.hardware.graphics.mapper@2.0-impl \
+  	android.hardware.keymaster@3.0-impl \
+@@ -183,6 +186,7 @@ PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
+ PRODUCT_PACKAGES += \
+ 		libHWCUtils \
+ 		libGLES_mali.so \
++		libGLES_android \
+ 		memtrack.sc8830 \
+ 		gralloc.sc8830 \
+ 		libdither \
+@@ -242,14 +246,14 @@ PRODUCT_PACKAGES += \
+ PRODUCT_PACKAGES += \
+ 	camera.sc8830
+ 
+-# WiFi
+-PRODUCT_PACKAGES += \
+-	libwifi-hal-bcm
+-
+ # Wifi
+ PRODUCT_PACKAGES += \
++	libwpa_client \
++	libandroid_net \
+ 	wpa_supplicant \
+ 	hostapd \
++	wificond \
++	wifilogd
+ 
+ #ril
+ PRODUCT_PACKAGES += \
+-- 
+2.53.0
+

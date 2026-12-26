@@ -1,0 +1,38 @@
+From dc3ab983325634ccf72719f125bd63ccf0da6916 Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Tue, 22 Dec 2026 22:25:59 +0300
+Subject: [PATCH 65/72] arm: default HZ to 300 on ARCH_SC (defconfig HZ= int
+ ignored by kconfig merge); drop dead HZ line
+
+---
+ arch/arm/Kconfig                    | 1 +
+ arch/arm/configs/gtexslte_defconfig | 1 -
+ 2 files changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm/Kconfig b/arch/arm/Kconfig
+index 6d32e3df1..fd6883dbe 100644
+--- a/arch/arm/Kconfig
++++ b/arch/arm/Kconfig
+@@ -1755,6 +1755,7 @@ config HZ
+ 		ARCH_S5PV210 || ARCH_EXYNOS4
+ 	default AT91_TIMER_HZ if ARCH_AT91
+ 	default SHMOBILE_TIMER_HZ if ARCH_SHMOBILE
++	default 300 if ARCH_SC
+ 	default 100
+ 
+ config SCHED_HRTICK
+diff --git a/arch/arm/configs/gtexslte_defconfig b/arch/arm/configs/gtexslte_defconfig
+index 467b5501c..b2a3b03d4 100644
+--- a/arch/arm/configs/gtexslte_defconfig
++++ b/arch/arm/configs/gtexslte_defconfig
+@@ -489,7 +489,6 @@ CONFIG_ARCH_NR_GPIO=0
+ # CONFIG_PREEMPT_VOLUNTARY is not set
+ CONFIG_PREEMPT=y
+ CONFIG_PREEMPT_COUNT=y
+-CONFIG_HZ=300
+ CONFIG_SCHED_HRTICK=y
+ # CONFIG_THUMB2_KERNEL is not set
+ CONFIG_AEABI=y
+-- 
+2.53.0
+

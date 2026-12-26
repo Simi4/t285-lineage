@@ -1,0 +1,33 @@
+From e74e982c1943d5143833a08b5d3bb7cea0c1e391 Mon Sep 17 00:00:00 2001
+From: steadfasterX <steadfasterX@gmail.com>
+Date: Thu, 19 Mar 2020 18:31:49 +0100
+Subject: [PATCH 42/72] gtexslte: ensure wifi temp files get cleaned
+
+Signed-off-by: steadfasterX <steadfasterX@gmail.com>
+---
+ external_module/wifi/Makefile | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/external_module/wifi/Makefile b/external_module/wifi/Makefile
+index cde50a034..79de0d597 100644
+--- a/external_module/wifi/Makefile
++++ b/external_module/wifi/Makefile
+@@ -37,6 +37,8 @@ ifeq ($(KDIR),)
+ $(error No KDIR found for platform $(CPU))
+ endif
+ 
++CLEAN_FILES := Module.symvers .tmp_versions/sprdwl.mod
++
+ all:
+ 	$(MAKE) ARCH=$(ARCH) -C $(KDIR) M=$(CURDIR)
+ 
+@@ -45,5 +47,6 @@ kernelrelease:
+ 
+ clean:
+ 	$(MAKE) ARCH=$(ARCH) -C $(KDIR) M=$(CURDIR) clean
++	$(hide) @rm -v $(CLEAN_FILES) 2> /dev/null || echo "INFO: one or more of the following temp files are not existing: $(CLEAN_FILES)"
+ 
+ endif
+-- 
+2.53.0
+

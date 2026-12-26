@@ -1,0 +1,101 @@
+From f37a790a947ca683f6011552a222b0c49a599214 Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Thu, 24 Dec 2026 21:43:50 +0300
+Subject: [PATCH 71/72] binder: retry user access after faulting in pages
+
+On this 3.10 binder backport, user access helpers in binder_thread_write/
+binder_thread_read return -EFAULT for heap pages that are not yet present
+in the page tables (processes like installd and system_server then die with
+SIGABRT in joinThreadPool with 'unexpected error -14').
+
+Add retry wrappers: on first -EFAULT, fault in the target page through
+handle_mm_fault (using down_read_trylock so sleeping locks are never
+acquired from a non-sleepable context) and repeat the operation. Applied to
+get_user/put_user and copy_from_user/copy_to_user wrappers in binder.
+---
+ drivers/android/binder.c | 40 ++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 40 insertions(+)
+
+diff --git a/drivers/android/binder.c b/drivers/android/binder.c
+index 63af7b028..f0c6fc793 100644
+--- a/drivers/android/binder.c
++++ b/drivers/android/binder.c
+@@ -500,12 +500,18 @@ static inline void *kzalloc_preempt_disabled(size_t size)
+ 	return ptr;
+ }
+ 
++static int binder_user_fault_in(const void __user *addr, bool write);
++
+ static inline long copy_to_user_preempt_disabled(void __user *to, const void *from, long n)
+ {
+ 	long ret;
+ 
+ 	preempt_enable_no_resched();
+ 	ret = copy_to_user(to, from, n);
++	if (unlikely(ret))
++		binder_user_fault_in(to, true);
++	if (ret)
++		ret = copy_to_user(to, from, n);
+ 	preempt_disable();
+ 	return ret;
+ }
+@@ -516,15 +522,45 @@ static inline long copy_from_user_preempt_disabled(void *to, const void __user *
+ 
+ 	preempt_enable_no_resched();
+ 	ret = copy_from_user(to, from, n);
++	if (ret)
++		binder_user_fault_in(from, false);
++	if (ret)
++		ret = copy_from_user(to, from, n);
+ 	preempt_disable();
+ 	return ret;
+ }
+ 
++static int binder_user_fault_in(const void __user *addr, bool write)
++{
++	struct mm_struct *mm = current->mm;
++	struct vm_area_struct *vma;
++	int ret = -EFAULT;
++	unsigned int flags = FAULT_FLAG_ALLOW_RETRY;
++
++	if (!mm || !access_ok(VERIFY_WRITE, addr, 4))
++		return -EFAULT;
++	if (!down_read_trylock(&mm->mmap_sem))
++		return -EAGAIN;
++	vma = find_vma(mm, (unsigned long)addr);
++	if (vma && (unsigned long)addr >= vma->vm_start) {
++		if (write)
++			flags |= FAULT_FLAG_WRITE;
++		ret = handle_mm_fault(mm, vma, (unsigned long)addr & PAGE_MASK, flags) & VM_FAULT_ERROR
++			? -EFAULT : 0;
++	}
++	up_read(&mm->mmap_sem);
++	return ret;
++}
++
+ #define get_user_preempt_disabled(x, ptr)	\
+ ({						\
+ 	int __ret;				\
+ 	preempt_enable_no_resched();		\
+ 	__ret = get_user(x, ptr);		\
++	if (unlikely(__ret)) {			\
++		binder_user_fault_in(ptr, false);	\
++		__ret = get_user(x, ptr);	\
++	}					\
+ 	preempt_disable();			\
+ 	__ret;					\
+ })
+@@ -534,6 +570,10 @@ static inline long copy_from_user_preempt_disabled(void *to, const void __user *
+ 	int __ret;				\
+ 	preempt_enable_no_resched();		\
+ 	__ret = put_user(x, ptr);		\
++	if (unlikely(__ret)) {			\
++		binder_user_fault_in(ptr, true);	\
++		__ret = put_user(x, ptr);	\
++	}					\
+ 	preempt_disable();			\
+ 	__ret;					\
+ })
+-- 
+2.53.0
+

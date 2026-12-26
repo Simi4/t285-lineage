@@ -1,0 +1,100 @@
+From b81d93df2a16d27e19fd215a45fb592af0155e0f Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Mon, 21 Dec 2026 23:36:36 +0300
+Subject: [PATCH 54/72] earlysuspend: run late_resume handlers on kernel resume
+ path
+
+Modern Android no longer writes 'on' to /sys/power/state on wake, so
+late_resume handlers never ran: touch controller (mip4) and panel stayed
+off after the first system suspend.
+---
+ include/linux/earlysuspend.h |  3 +++
+ kernel/power/earlysuspend.c  | 26 ++++++++++++++++++++++++++
+ kernel/power/wakelock.c      |  6 ++++++
+ 3 files changed, 35 insertions(+)
+
+diff --git a/include/linux/earlysuspend.h b/include/linux/earlysuspend.h
+index 8343b817a..b49cd461c 100644
+--- a/include/linux/earlysuspend.h
++++ b/include/linux/earlysuspend.h
+@@ -18,6 +18,7 @@
+ 
+ #ifdef CONFIG_HAS_EARLYSUSPEND
+ #include <linux/list.h>
++#include <linux/types.h>
+ #endif
+ 
+ /* The early_suspend structure defines suspend and resume hooks to be called
+@@ -47,9 +48,11 @@ struct early_suspend {
+ #ifdef CONFIG_HAS_EARLYSUSPEND
+ void register_early_suspend(struct early_suspend *handler);
+ void unregister_early_suspend(struct early_suspend *handler);
++bool earlysuspend_resume_if_suspended(void);
+ #else
+ #define register_early_suspend(handler) do { } while (0)
+ #define unregister_early_suspend(handler) do { } while (0)
++#define earlysuspend_resume_if_suspended() false
+ #endif
+ 
+ #endif
+diff --git a/kernel/power/earlysuspend.c b/kernel/power/earlysuspend.c
+index ad7a6cf86..a7ff4ba97 100644
+--- a/kernel/power/earlysuspend.c
++++ b/kernel/power/earlysuspend.c
+@@ -188,3 +188,29 @@ suspend_state_t get_suspend_state(void)
+ {
+ 	return requested_suspend_state;
+ }
++
++/**
++ * earlysuspend_resume_if_suspended - run late_resume handlers after system wake
++ *
++ * The late_resume handlers are normally only run when userspace writes
++ * "on" to /sys/power/state. Modern Android no longer does this, leaving
++ * early-suspended devices (touch controller, panel) permanently off after
++ * the first system suspend. Call this from the kernel resume path.
++ *
++ * Returns true if late_resume was queued.
++ */
++bool earlysuspend_resume_if_suspended(void)
++{
++	unsigned long irqflags;
++	bool suspended;
++
++	spin_lock_irqsave(&state_lock, irqflags);
++	suspended = (state & SUSPEND_REQUESTED) && (state & SUSPENDED);
++	spin_unlock_irqrestore(&state_lock, irqflags);
++
++	if (suspended)
++		request_suspend_state(PM_SUSPEND_ON);
++
++	return suspended;
++}
++EXPORT_SYMBOL(earlysuspend_resume_if_suspended);
+diff --git a/kernel/power/wakelock.c b/kernel/power/wakelock.c
+index b2255499c..e8202a5d2 100644
+--- a/kernel/power/wakelock.c
++++ b/kernel/power/wakelock.c
+@@ -19,6 +19,7 @@
+ #include <linux/suspend.h>
+ #include <linux/syscalls.h> /* sys_sync */
+ #include <linux/wakelock.h>
++#include <linux/earlysuspend.h>
+ #ifdef CONFIG_WAKELOCK_STAT
+ #include <linux/proc_fs.h>
+ #endif
+@@ -349,6 +350,11 @@ static void suspend(struct work_struct *work)
+ 		pr_info("suspend: enter suspend\n");
+ 	getnstimeofday(&ts_entry);
+ 	ret = pm_suspend(requested_suspend_state);
++#ifdef CONFIG_HAS_EARLYSUSPEND
++	/* Run late_resume handlers (touch controller, panel, ...) on wake.
++	 * Userspace no longer writes "on" to /sys/power/state on resume. */
++	earlysuspend_resume_if_suspended();
++#endif
+ 	getnstimeofday(&ts_exit);
+ 
+ 	if (debug_mask & DEBUG_EXIT_SUSPEND) {
+-- 
+2.53.0
+

@@ -1,0 +1,29 @@
+From dc73bf132b21f55cd67838ff120aa98cc1e37d28 Mon Sep 17 00:00:00 2001
+From: steadfasterX <steadfasterX@gmail.com>
+Date: Thu, 17 Dec 2020 17:44:24 +0100
+Subject: [PATCH 47/72] gtexslte: recovery: enable permissive mode
+
+Signed-off-by: steadfasterX <steadfasterX@gmail.com>
+---
+ arch/arm/configs/gtexslte_twrp_defconfig | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm/configs/gtexslte_twrp_defconfig b/arch/arm/configs/gtexslte_twrp_defconfig
+index 8f622b6f4..82324bc83 100644
+--- a/arch/arm/configs/gtexslte_twrp_defconfig
++++ b/arch/arm/configs/gtexslte_twrp_defconfig
+@@ -551,9 +551,9 @@ CONFIG_ATAGS=y
+ CONFIG_ZBOOT_ROM_TEXT=0x0
+ CONFIG_ZBOOT_ROM_BSS=0x0
+ # CONFIG_ARM_APPENDED_DTB is not set
+-CONFIG_CMDLINE="root=/dev/ram0 rw initrd=0x80e00000,0x1f243f console=ttyS1,115200n8 init=/init mem=128M"
+ CONFIG_CMDLINE_FROM_BOOTLOADER=y
+-# CONFIG_CMDLINE_EXTEND is not set
+++CONFIG_CMDLINE_EXTEND=y
+++CONFIG_CMDLINE="androidboot.selinux=permissive"
+ # CONFIG_CMDLINE_FORCE is not set
+ # CONFIG_XIP_KERNEL is not set
+ # CONFIG_KEXEC is not set
+-- 
+2.53.0
+

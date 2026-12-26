@@ -1,0 +1,25 @@
+From 8966c0e491b57a0aa84bdd25bd5a52fe7d997df6 Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Tue, 22 Dec 2026 22:40:04 +0300
+Subject: [PATCH 66/72] arm: revert HZ default back to 100 (HZ=300 fails to
+ boot on sc8830 timer)
+
+---
+ arch/arm/Kconfig | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/arch/arm/Kconfig b/arch/arm/Kconfig
+index fd6883dbe..6d32e3df1 100644
+--- a/arch/arm/Kconfig
++++ b/arch/arm/Kconfig
+@@ -1755,7 +1755,6 @@ config HZ
+ 		ARCH_S5PV210 || ARCH_EXYNOS4
+ 	default AT91_TIMER_HZ if ARCH_AT91
+ 	default SHMOBILE_TIMER_HZ if ARCH_SHMOBILE
+-	default 300 if ARCH_SC
+ 	default 100
+ 
+ config SCHED_HRTICK
+-- 
+2.53.0
+

@@ -1,0 +1,29 @@
+From 653b7b7ee90cf741eefa1d26897e65a3511f85fe Mon Sep 17 00:00:00 2001
+From: Joseph Emmanuel Dayo <joseph.dayo@gmail.com>
+Date: Wed, 6 Sep 2017 23:37:11 +0800
+Subject: [PATCH 26/72] Add cpu tuning parameters
+
+Change-Id: I8f6f9ca1954661294d4e5e07e8f4b827a9e06947
+(cherry picked from commit 8acaf31e625314a64fd7859445041c6d189de194)
+(cherry picked from commit 81ea7e752250b99df6e5119a9e27745b3d5f2bca)
+---
+ Makefile | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/Makefile b/Makefile
+index 99ded2e46..c3bd2bd72 100644
+--- a/Makefile
++++ b/Makefile
+@@ -379,7 +379,8 @@ KBUILD_CFLAGS   := -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs \
+ 		   -Wno-shift-overflow \
+ 		   -Wno-bool-compare \
+ 		   -std=gnu89 \
+-		   -munaligned-access
++		   -munaligned-access \
++		   -mcpu=cortex-a7 -mtune=cortex-a7 -mfpu=neon-vfpv4
+ 
+ KBUILD_AFLAGS_KERNEL :=
+ KBUILD_CFLAGS_KERNEL :=
+-- 
+2.53.0
+

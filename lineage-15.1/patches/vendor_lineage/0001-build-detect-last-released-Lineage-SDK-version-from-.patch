@@ -1,0 +1,31 @@
+From 91d34baff4758d39fc2083befe967bbdd5934c22 Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sun, 20 Dec 2026 12:11:55 +0300
+Subject: [PATCH] build: detect last released Lineage SDK version from api txt
+ files
+
+Change-Id: Ice5a5153acaa7a3fa3aa9a6522dde7159f620631
+---
+ build/tasks/apicheck.mk | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/build/tasks/apicheck.mk b/build/tasks/apicheck.mk
+index 6b2c85b..c6c635c 100644
+--- a/build/tasks/apicheck.mk
++++ b/build/tasks/apicheck.mk
+@@ -26,7 +26,11 @@ ifeq (,$(filter true, $(WITHOUT_CHECK_API) $(TARGET_BUILD_PDK) $(TARGET_DISABLE_
+ droidcore: checkapi-lineage
+ 
+ # Validate against previous release platform sdk version api text within prebuilts
+-lineage_last_released_sdk_version := $(LINEAGE_PLATFORM_SDK_VERSION)
++lineage_last_released_sdk_version := $(lastword $(call numerically_sort, \
++            $(filter-out current, \
++                $(patsubst $(LINEAGE_SRC_API_DIR)/%.txt,%, $(wildcard $(LINEAGE_SRC_API_DIR)/*.txt)) \
++             )\
++        ))
+ 
+ .PHONY: check-lineage-public-api
+ checkapi-lineage : check-lineage-public-api
+-- 
+2.53.0
+

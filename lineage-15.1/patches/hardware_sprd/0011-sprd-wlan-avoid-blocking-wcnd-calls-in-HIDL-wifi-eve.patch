@@ -1,0 +1,43 @@
+From 6672290dc3c14ef0032bfd46022973b0e6c26ed8 Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 22:48:58 +0300
+Subject: [PATCH 11/14] sprd: wlan: avoid blocking wcnd calls in HIDL wifi
+ event loop
+
+---
+ wlan/wifi_legacy/wifi_hal_sprd.cpp | 5 -----
+ 1 file changed, 5 deletions(-)
+
+diff --git a/wlan/wifi_legacy/wifi_hal_sprd.cpp b/wlan/wifi_legacy/wifi_hal_sprd.cpp
+index c9ac816..f9c15cd 100644
+--- a/wlan/wifi_legacy/wifi_hal_sprd.cpp
++++ b/wlan/wifi_legacy/wifi_hal_sprd.cpp
+@@ -10,8 +10,6 @@
+ 
+ #include <cutils/log.h>
+ 
+-#include "wifi_priv.h"
+-
+ namespace {
+ 
+ struct sprd_wifi_info {
+@@ -26,8 +24,6 @@ static wifi_error sprd_wifi_initialize(wifi_handle *handle) {
+         return WIFI_ERROR_UNKNOWN;
+     }
+ 
+-    sprd_wifi_preload_driver();
+-
+     if (wifi_load_driver() != 0) {
+         ALOGE("sprd_wifi_hal: failed to load driver");
+         return WIFI_ERROR_UNKNOWN;
+@@ -82,7 +78,6 @@ static void sprd_wifi_event_loop(wifi_handle handle) {
+     }
+ 
+     if (info->clean_up) {
+-        sprd_wifi_after_unload_driver();
+         wifi_cleaned_up_handler handler = info->cleaned_up_handler;
+         if (handler) {
+             handler(handle);
+-- 
+2.53.0
+

@@ -1,0 +1,39 @@
+From 201f45823b43332c57231b0c8daa28a936d8865f Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sun, 20 Dec 2026 13:11:52 +0300
+Subject: [PATCH 07/28] gtexslte: remove obsolete Telephony overlay resources
+ for 15.1
+
+---
+ overlay/packages/services/Telephony/res/values/config.xml | 8 --------
+ 1 file changed, 8 deletions(-)
+
+diff --git a/overlay/packages/services/Telephony/res/values/config.xml b/overlay/packages/services/Telephony/res/values/config.xml
+index dea670f..4d2268b 100644
+--- a/overlay/packages/services/Telephony/res/values/config.xml
++++ b/overlay/packages/services/Telephony/res/values/config.xml
+@@ -153,11 +153,6 @@
+     <!-- Class name for the default main Dialer activity [DO NOT TRANSLATE] -->
+     <string name="dialer_default_class" translatable="false">com.android.dialer.DialtactsActivity</string>
+ 
+-    <!-- Package name for the network operator settings [DO NOT TRANSLATE] -->
+-    <string name="network_operator_settings_package" translatable="false">com.android.phone</string>
+-    <!-- Class name for the network operator settings activity [DO NOT TRANSLATE] -->
+-    <string name="network_operator_settings_class" translatable="false">com.android.phone.NetworkSetting</string>
+-
+     <!-- CDMA activation goes through HFA -->
+     <!-- DEPRECATED: Use CarrierConfigManager#KEY_USE_HFA_FOR_PROVISIONING_BOOL -->
+     <bool name="config_use_hfa_for_provisioning">false</bool>
+@@ -207,9 +202,6 @@
+     <!-- Flag indicating whether to allow visual voicemail if available on the device.[DO NOT TRANSLATE] -->
+     <bool name="allow_visual_voicemail">true</bool>
+ 
+-    <!-- Component for custom voicemail notification handling. [DO NOT TRANSLATE] -->
+-    <string name="config_customVoicemailComponent">@null</string>
+-
+     <!-- Flag indicating whether to allow pstn phone accounts [DO NOT TRANSLATE] -->
+     <bool name="config_pstn_phone_accounts_enabled">true</bool>
+ 
+-- 
+2.53.0
+

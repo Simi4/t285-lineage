@@ -1,0 +1,23 @@
+From 615d0d0f70b4b66ca81fd8370f5b9cac3ec90f25 Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 22:10:21 +0300
+Subject: [PATCH 19/28] gtexslte: include
+ hardware/sprd/wlan/wifi_legacy/Android.mk explicitly
+
+---
+ Android.mk | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Android.mk b/Android.mk
+index 5efc87c..5810ae9 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -19,4 +19,5 @@ LOCAL_PATH := $(call my-dir)
+ 
+ ifneq (,$(filter gtexslte,$(TARGET_DEVICE)))
+ include $(call all-makefiles-under,$(LOCAL_PATH))
++include $(TOP)/hardware/sprd/wlan/wifi_legacy/Android.mk
+ endif
+-- 
+2.53.0
+

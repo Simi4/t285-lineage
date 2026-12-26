@@ -1,0 +1,26 @@
+From 77a027c98ff2824f3b880648fa6ce02333002a7e Mon Sep 17 00:00:00 2001
+From: steadfasterX <steadfasterX@gmail.com>
+Date: Fri, 3 Apr 2020 11:13:10 +0200
+Subject: [PATCH 45/72] gtexslte: change module output dir
+
+Signed-off-by: steadfasterX <steadfasterX@gmail.com>
+---
+ build_kernel.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build_kernel.sh b/build_kernel.sh
+index 5e6c53971..c3df85f71 100755
+--- a/build_kernel.sh
++++ b/build_kernel.sh
+@@ -19,7 +19,7 @@ DTS_FILES=".sprd-scx35l_sharkls_gtexslte_rev00.dtb.dts .sprd-scx35l_sharkls_gtex
+ [ ! -z "$KERNEL_PATH" ] && cd $KERNEL_PATH
+ KERNEL_PATH=$(pwd)
+ 
+-MODULE_PATH=../../../out/target/product/gtexslte/root/lib/modules
++MODULE_PATH=../../../out/target/product/gtexslte/system/lib/modules
+ REC_MODULE_PATH=../../../out/target/product/gtexslte/recovery/root/lib/modules
+ EXTERNAL_MODULE_PATH=${KERNEL_PATH}/external_module
+ 
+-- 
+2.53.0
+

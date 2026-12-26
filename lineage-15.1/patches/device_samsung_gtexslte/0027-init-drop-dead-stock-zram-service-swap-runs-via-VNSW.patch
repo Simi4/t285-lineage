@@ -1,0 +1,68 @@
+From bb1288f3097e72c639d7542471dab086b5898c8d Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Thu, 24 Dec 2026 23:05:21 +0300
+Subject: [PATCH 27/28] init: drop dead stock zram service (swap runs via
+ VNSWAP/sswap)
+
+The stock zram.sh script is absent and CONFIG_ZRAM is not built; real
+compressed RAM swap (768 MB VNSWAP) is already initialized by sswap.
+Remove the dead zram service to silence the boot init error while
+keeping page-cluster=0. Also set a saner min_free_kbytes (16 MB instead
+of 3.2 MB) so kswapd reclaims into the compressed swap proactively.
+---
+ init.board.rc  |  3 ++-
+ init.sc8830.rc | 12 ------------
+ 2 files changed, 2 insertions(+), 13 deletions(-)
+
+diff --git a/init.board.rc b/init.board.rc
+index 0902f7f..e27423b 100755
+--- a/init.board.rc
++++ b/init.board.rc
+@@ -39,8 +39,9 @@ on early-boot
+     chown system root /proc/cptl/runnv
+ 
+ on boot
+-# SSWAP
++# SSWAP (VNSWAP compressed RAM swap)
+     write /proc/sys/vm/swappiness 130
++    write /proc/sys/vm/min_free_kbytes 16384
+ 
+ # bluetooth
+     chmod 660 /dev/ttyS0
+diff --git a/init.sc8830.rc b/init.sc8830.rc
+index 45fcd29..6d1342b 100755
+--- a/init.sc8830.rc
++++ b/init.sc8830.rc
+@@ -398,29 +398,17 @@ on alarm
+     start slog
+     start poweroffalarm
+ 
+-on property:ro.board_ram_size=min
+-    setprop zram.disksize 64
+-
+ on property:ro.board_ram_size=low
+-    setprop zram.disksize 200
+     write /proc/sys/vm/extra_free_kbytes 1024
+-    write /sys/module/zram/parameters/total_mem_usage_percent  35
+ 
+ on property:ro.board_ram_size=mid
+-    setprop zram.disksize 400
+     write /proc/sys/vm/extra_free_kbytes 2048
+ 
+ on property:ro.board_ram_size=high
+-    setprop zram.disksize 600
+     write /proc/sys/vm/extra_free_kbytes 4096
+ 
+ on property:ro.config.zram.support=true
+     write /proc/sys/vm/page-cluster  0
+-    start zram
+-
+-service zram /system/xbin/zram.sh
+-        disabled
+-        oneshot
+ 
+ 
+ on property:ro.debuggable=1
+-- 
+2.53.0
+

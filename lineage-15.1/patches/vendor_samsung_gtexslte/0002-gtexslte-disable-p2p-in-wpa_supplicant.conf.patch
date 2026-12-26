@@ -1,0 +1,24 @@
+From 1dc2582a274139e003ea80425178e9dc5c4ba382 Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Mon, 21 Dec 2026 21:18:44 +0300
+Subject: [PATCH 2/2] gtexslte: disable p2p in wpa_supplicant.conf
+
+---
+ proprietary/etc/wifi/wpa_supplicant.conf | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/proprietary/etc/wifi/wpa_supplicant.conf b/proprietary/etc/wifi/wpa_supplicant.conf
+index 7af798c..ed2b999 100644
+--- a/proprietary/etc/wifi/wpa_supplicant.conf
++++ b/proprietary/etc/wifi/wpa_supplicant.conf
+@@ -12,4 +12,5 @@ manufacturer=SAMSUNG_ELECTRONICS
+ model_name=SAMSUNG_MOBILE
+ model_number=2013
+ serial_number=19691101
+-bgscan="learn:30:-70:300:/data/misc/wifi/wpa_supplicant/network1.bgscan"
+\ No newline at end of file
++bgscan="learn:30:-70:300:/data/misc/wifi/wpa_supplicant/network1.bgscan"
++p2p_disabled=1
+-- 
+2.53.0
+

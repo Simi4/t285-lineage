@@ -1,0 +1,26 @@
+From 548738a5b22a2f22e0c23bada64f500f1e265ed3 Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sun, 20 Dec 2026 12:10:43 +0300
+Subject: [PATCH] build: include vendor/lineage/build/core/config.mk to fix
+ LINEAGE_SRC_API_DIR
+
+Change-Id: Ic528b0f24f08b7e767e03bfcec2c2fad37980b95
+---
+ core/config.mk | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/core/config.mk b/core/config.mk
+index ea04c2e..fc6ed54 100644
+--- a/core/config.mk
++++ b/core/config.mk
+@@ -190,6 +190,7 @@ $(call project-set-path-variant,ril,TARGET_RIL_VARIANT,hardware/ril)
+ 
+ -include vendor/extra/BoardConfigExtra.mk
+ -include vendor/lineage/config/BoardConfigLineage.mk
++-include vendor/lineage/build/core/config.mk
+ 
+ # The build system exposes several variables for where to find the kernel
+ # headers:
+-- 
+2.53.0
+

@@ -1,0 +1,24 @@
+From adf142e5314fa45902f22f457b0734aaf16ebb0d Mon Sep 17 00:00:00 2001
+From: port <port@local>
+Date: Wed, 23 Dec 2026 00:21:54 +0300
+Subject: [PATCH 25/28] init: point mediacodec service at the 8.1 omx@1.0 HAL
+ binary (old /system/bin/mediacodec does not exist, media.codec never
+ registered)
+
+---
+ system/etc/init/mediacodec.rc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/system/etc/init/mediacodec.rc b/system/etc/init/mediacodec.rc
+index 4d4c0fc..56ed92a 100644
+--- a/system/etc/init/mediacodec.rc
++++ b/system/etc/init/mediacodec.rc
+@@ -1,4 +1,4 @@
+-service mediacodec /system/bin/mediacodec
++service mediacodec /vendor/bin/hw/android.hardware.media.omx@1.0-service
+     class main
+     user mediacodec
+     group camera drmrpc mediadrm audio
+-- 
+2.53.0
+

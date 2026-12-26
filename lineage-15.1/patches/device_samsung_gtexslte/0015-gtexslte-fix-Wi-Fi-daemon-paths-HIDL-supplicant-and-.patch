@@ -1,0 +1,211 @@
+From 71ea94ef603f04f518fda1a495c17c28c2222092 Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 21:31:03 +0300
+Subject: [PATCH 15/28] gtexslte: fix Wi-Fi daemon paths, HIDL supplicant and
+ firmware symlink for 8.1
+
+---
+ AndroidBoard.mk    |  7 +++++
+ device_gtexslte.mk |  3 +-
+ init.board.rc      |  4 +--
+ init.sc8830.rc     |  8 +++---
+ init.wifi.rc       | 72 ++++------------------------------------------
+ 5 files changed, 20 insertions(+), 74 deletions(-)
+
+diff --git a/AndroidBoard.mk b/AndroidBoard.mk
+index 837b6f3..49c130e 100644
+--- a/AndroidBoard.mk
++++ b/AndroidBoard.mk
+@@ -3,3 +3,10 @@ LOCAL_PATH := $(call my-dir)
+ include $(CLEAR_VARS)
+ 
+ ALL_PREBUILT += $(INSTALLED_KERNEL_TARGET)
++
++include $(CLEAR_VARS)
++LOCAL_MODULE := gtexslte_firmware_symlink
++LOCAL_MODULE_TAGS := optional
++LOCAL_MODULE_CLASS := ETC
++LOCAL_POST_INSTALL_CMD := mkdir -p $(TARGET_OUT)/etc && ln -sfn /vendor/etc/firmware $(TARGET_OUT)/etc/firmware
++include $(BUILD_PHONY_PACKAGE)
+diff --git a/device_gtexslte.mk b/device_gtexslte.mk
+index 9f6ca8d..80f6b7a 100644
+--- a/device_gtexslte.mk
++++ b/device_gtexslte.mk
+@@ -264,7 +264,8 @@ PRODUCT_PACKAGES += \
+ 	libril_shim \
+ 
+ PRODUCT_PACKAGES += \
+-	degas-mkbootimg
++	degas-mkbootimg \
++	gtexslte_firmware_symlink
+ 
+ # Permissions
+ PERMISSION_XML_FILES := \
+diff --git a/init.board.rc b/init.board.rc
+index b9b99f6..0902f7f 100755
+--- a/init.board.rc
++++ b/init.board.rc
+@@ -127,14 +127,14 @@ chown system system /sys/power/avs_log
+ service engpcclientw /system/bin/engpc -p w -a /dev/ttyGS0 -d /dev/ttyGS1
+     class core
+     user system
+-    group system radio shell bluetooth net_bt_stack
++    group system radio shell bluetooth
+     disabled
+     oneshot
+ 
+ service engpcclientwcn /system/bin/engpc -p wcn -a /dev/ttyGS2 -d /dev/ttyGS3
+     class core
+     user system
+-    group system radio shell bluetooth net_bt_stack
++    group system radio shell bluetooth
+     disabled
+     oneshot
+ 
+diff --git a/init.sc8830.rc b/init.sc8830.rc
+index cc145de..45fcd29 100755
+--- a/init.sc8830.rc
++++ b/init.sc8830.rc
+@@ -486,17 +486,17 @@ service modemd /system/bin/modemd
+     group system radio shell
+     oneshot
+ 
+-service wcnd /system/bin/wcnd
++service wcnd /vendor/bin/wcnd
+     class core
+     #   we will start as root and wcnd will switch to user system
+     user system
+-    group system shell wifi inet bluetooth net_bt_stack
++    group system shell wifi inet bluetooth
+     oneshot
+ 
+ 
+-service wcnd_eng /system/bin/wcnd -G
++service wcnd_eng /vendor/bin/wcnd -G
+     class core
+-    group system shell wifi inet bluetooth net_bt_stack
++    group system shell wifi inet bluetooth
+     disabled
+     oneshot
+ 
+diff --git a/init.wifi.rc b/init.wifi.rc
+index ac3eebe..d3bfe2c 100755
+--- a/init.wifi.rc
++++ b/init.wifi.rc
+@@ -28,17 +28,11 @@ on post-fs-data
+     chown system root /data/.psm.info
+     chmod 0664 /data/.psm.info
+ 
+-
+     # for WIFI Version
+     write /data/.wifiver.info 0
+     chown system wifi /data/.wifiver.info
+     chmod 0664 /data/.wifiver.info
+ 
+-# permissions for wifi
+-    chmod 644 /system/etc/firmware/sc2331_fdl.bin
+-    chmod 644 /system/etc/firmware/sc2331_fw.bin
+-    chmod 755 /system/bin/download
+-
+ on boot
+     setprop wifi.interface wlan0
+     chown wifi root /dev/rfkill
+@@ -50,47 +44,30 @@ on fs
+     chown system wifi /efs/wifi/.mac.info
+     chmod 0660 /efs/wifi/.mac.info
+ 
+-service download /system/bin/download
++service download /vendor/bin/download
+     class core
+     user system
+-    group system shell wifi bluetooth net_bt_stack
++    group system shell wifi bluetooth
+     oneshot
+ 
+ # bluetooth dhcp config
+-	service dhcpcd_bt-pan /system/bin/dhcpcd -ABKL
+-	class main
+-	disabled
+-	oneshot
+-
+-service p2p_supplicant /system/bin/wpa_supplicant \
+-    -iwlan0 -Dnl80211 -c/data/misc/wifi/wpa_supplicant.conf \
+-    -I/system/etc/wifi/wpa_supplicant_overlay.conf -O/data/misc/wifi/sockets -N \
+-    -ip2p0 -Dnl80211 -c/data/misc/wifi/p2p_supplicant.conf \
+-    -I/system/etc/wifi/p2p_supplicant_overlay.conf \
+-    -puse_p2p_group_interface=0 \
+-    -e/data/misc/wifi/entropy.bin -g@android:wpa_wlan0
++service dhcpcd_bt-pan /system/bin/dhcpcd -ABKL
+     class main
+-    socket wpa_wlan0 dgram 660 wifi wifi
+     disabled
+     oneshot
+ 
+-service wpa_supplicant /system/bin/wpa_supplicant -g@android:wpa_wlan0 \
+-    -iwlan0 -Dnl80211 -c/data/misc/wifi/wpa_supplicant.conf -e/data/misc/wifi/entropy.bin
++service wpa_supplicant /vendor/bin/hw/wpa_supplicant
+     class main
+     socket wpa_wlan0 dgram 660 wifi wifi
+     disabled
+     oneshot
++    interface android.hardware.wifi.supplicant@1.0::ISupplicant default
+ 
+ service dhcpcd_wlan0 /system/bin/dhcpcd -ABKL
+     class main
+     disabled
+     oneshot
+ 
+-service dhcpcd_ibss /system/bin/dhcpcd -BKM
+-    class late_start
+-    disabled
+-    oneshot
+-
+ service dhcpcd_p2p /system/bin/dhcpcd -aABKL
+     class main
+     disabled
+@@ -105,42 +82,3 @@ service iprenew_p2p /system/bin/dhcpcd -n
+     class main
+     disabled
+     oneshot
+-
+-# start for WiFi MFG (TestMode)
+-service mfgloader /system/bin/mfgloader
+-    class main
+-    disabled
+-    oneshot
+-
+-service wlandutservice /system/bin/wlandutservice
+-    class main
+-    user system
+-    group wifi net_raw net_admin system inet
+-    disabled
+-    oneshot
+-
+-service macloader /system/bin/macloader
+-    class main
+-    oneshot
+-
+-on property:init.svc.macloader=stopped
+-    chown system root /data/.cid.info
+-    chmod 0664 /data/.cid.info
+-    chown system root /data/.rev
+-    chmod 0664 /data/.rev
+-# end of WiFi MFG (TestMode)
+-
+-service olsrd /system/bin/olsrd -f /etc/wifi/olsrd.conf
+-    class main
+-    disabled
+-    oneshot
+-
+-on property:init.svc.dhcpcd_ibss=running
+-    start olsrd
+-
+-service hostapd /system/bin/hostapd -dddd /data/hostapd/hostapd.conf
+-    class late_start
+-    user root
+-    group root
+-    oneshot
+-    disabled
+-- 
+2.53.0
+

@@ -1,0 +1,26 @@
+From 814f6af79f512f59c388a4ceb1f38ab0224f1cc3 Mon Sep 17 00:00:00 2001
+From: Port <port@localhost>
+Date: Sun, 20 Dec 2026 22:01:59 +0300
+Subject: [PATCH 1/2] libwifi_hal: use libwifi-hal-sprd for sc2341
+
+Change-Id: I8291284e9e22249c07a0e37429f2b16a2e32de41
+---
+ libwifi_hal/Android.mk | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/libwifi_hal/Android.mk b/libwifi_hal/Android.mk
+index 9ed2fbd..862e7c3 100644
+--- a/libwifi_hal/Android.mk
++++ b/libwifi_hal/Android.mk
+@@ -105,6 +105,8 @@ else ifeq ($(BOARD_WLAN_DEVICE), mrvl)
+ else ifeq ($(BOARD_WLAN_DEVICE), MediaTek)
+   # support MTK WIFI HAL
+   LIB_WIFI_HAL := libwifi-hal-mt66xx
++else ifeq ($(BOARD_WLAN_DEVICE), sc2341)
++  LIB_WIFI_HAL := libwifi-hal-sprd
+ endif
+ 
+ # The WiFi HAL that you should be linking.
+-- 
+2.53.0
+

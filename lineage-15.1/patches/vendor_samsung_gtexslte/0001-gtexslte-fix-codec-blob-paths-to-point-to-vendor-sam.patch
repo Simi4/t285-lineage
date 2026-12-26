@@ -1,0 +1,42 @@
+From 48da75353eec4c36c9bed3dc92262ad3c8ec3c88 Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sun, 20 Dec 2026 13:04:34 +0300
+Subject: [PATCH 1/2] gtexslte: fix codec blob paths to point to
+ vendor/samsung/gtexslte
+
+---
+ gtexslte-vendor-blobs.mk | 18 +++++++++---------
+ 1 file changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/gtexslte-vendor-blobs.mk b/gtexslte-vendor-blobs.mk
+index c3a4221..ee54132 100644
+--- a/gtexslte-vendor-blobs.mk
++++ b/gtexslte-vendor-blobs.mk
+@@ -68,15 +68,15 @@ PRODUCT_COPY_FILES += \
+ 
+ #Codecs
+ PRODUCT_COPY_FILES += \
+-	hardware/sprd/omx-components/proprietory/libomx_aacdec_sprd.so:/system/lib/libomx_aacdec_sprd.so \
+-	hardware/sprd/omx-components/proprietory/libomx_avcdec_hw_sprd.so:/system/lib/libomx_avcdec_hw_sprd.so \
+-	hardware/sprd/omx-components/proprietory/libomx_avcdec_sw_sprd.so:/system/lib/libomx_avcdec_sw_sprd.so \
+-	hardware/sprd/omx-components/proprietory/libomx_m4vh263dec_hw_sprd.so:/system/lib/libomx_m4vh263dec_hw_sprd.so \
+-	hardware/sprd/omx-components/proprietory/libomx_m4vh263dec_sw_sprd.so:/system/lib/libomx_m4vh263dec_sw_sprd.so \
+-	hardware/sprd/omx-components/proprietory/libomx_m4vh263enc_hw_sprd.so:/system/lib/libomx_m4vh263enc_hw_sprd.so \
+-	hardware/sprd/omx-components/proprietory/libomx_mp3dec_sprd.so:/system/lib/libomx_mp3dec_sprd.so \
+-	hardware/sprd/omx-components/proprietory/libomx_vpxdec_hw_sprd.so:/system/lib/libomx_vpxdec_hw_sprd.so \
+-	hardware/sprd/omx-components/proprietory/libomx_avcenc_hw_sprd.so:/system/lib/libomx_avcenc_hw_sprd.so \
++	vendor/samsung/gtexslte/proprietary/lib/libsomxaacd.so:system/lib/libomx_aacdec_sprd.so \
++	vendor/samsung/gtexslte/proprietary/lib/libomx_avcdec_hw_sprd.so:system/lib/libomx_avcdec_hw_sprd.so \
++	vendor/samsung/gtexslte/proprietary/lib/libomx_avcdec_sw_sprd.so:system/lib/libomx_avcdec_sw_sprd.so \
++	vendor/samsung/gtexslte/proprietary/lib/libomx_m4vh263dec_hw_sprd.so:system/lib/libomx_m4vh263dec_hw_sprd.so \
++	vendor/samsung/gtexslte/proprietary/lib/libomx_m4vh263dec_sw_sprd.so:system/lib/libomx_m4vh263dec_sw_sprd.so \
++	vendor/samsung/gtexslte/proprietary/lib/libomx_m4vh263enc_hw_sprd.so:system/lib/libomx_m4vh263enc_hw_sprd.so \
++	vendor/samsung/gtexslte/proprietary/lib/libomx_mp3dec_sprd.so:system/lib/libomx_mp3dec_sprd.so \
++	vendor/samsung/gtexslte/proprietary/lib/libomx_vpxdec_hw_sprd.so:system/lib/libomx_vpxdec_hw_sprd.so \
++	vendor/samsung/gtexslte/proprietary/lib/libomx_avcenc_hw_sprd.so:system/lib/libomx_avcenc_hw_sprd.so \
+ 
+ # RILD
+ PRODUCT_COPY_FILES += \
+-- 
+2.53.0
+

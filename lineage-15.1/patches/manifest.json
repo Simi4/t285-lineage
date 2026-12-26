@@ -1,0 +1,73 @@
+{
+  "branch": "lineage-15.1",
+  "repo_init": "https://github.com/LineageOS/android.git",
+  "release": "v30",
+  "kernel_version": "3.10.107",
+  "notes": {},
+  "repos": [
+    {
+      "name": "kernel_samsung_gtexslte",
+      "path": "kernel/samsung/gtexslte",
+      "url": "https://github.com/smt285/kernel_samsung_gtexslte",
+      "base": "f5ec431ee2969eda3df9eca0c722a12768ae88cf",
+      "patches": "lineage-15.1/patches/kernel_samsung_gtexslte",
+      "count": 72
+    },
+    {
+      "name": "device_samsung_gtexslte",
+      "path": "device/samsung/gtexslte",
+      "url": "https://github.com/smt285/device_samsung_gtexslte",
+      "base": "041d21a87f9d30e435717d5d99df2e2f1cbf8c25",
+      "patches": "lineage-15.1/patches/device_samsung_gtexslte",
+      "count": 28
+    },
+    {
+      "name": "hardware_sprd",
+      "path": "hardware/sprd",
+      "url": "https://github.com/smt285/hardware_sprd",
+      "base": "4b2822902786e9c901e51171fd95fb53010da5de",
+      "patches": "lineage-15.1/patches/hardware_sprd",
+      "count": 14
+    },
+    {
+      "name": "vendor_samsung_gtexslte",
+      "path": "vendor/samsung/gtexslte",
+      "url": "https://github.com/smt285/vendor_samsung_gtexslte",
+      "base": "072f20caed4b26e596e3c0688bd1bddef3b2d8dd",
+      "patches": "lineage-15.1/patches/vendor_samsung_gtexslte",
+      "count": 2
+    },
+    {
+      "name": "build_make",
+      "path": "build/make",
+      "url": "https://github.com/LineageOS/android_build",
+      "base": "6f55816a6c1e1bc79a27c616601d6dcac69376dc",
+      "patches": "lineage-15.1/patches/build_make",
+      "count": 1
+    },
+    {
+      "name": "frameworks_opt_net_wifi",
+      "path": "frameworks/opt/net/wifi",
+      "url": "https://github.com/LineageOS/android_frameworks_opt_net_wifi",
+      "base": "91b3cd32165f74db0c4f39134a65b1eb2a4cda41",
+      "patches": "lineage-15.1/patches/frameworks_opt_net_wifi",
+      "count": 2
+    },
+    {
+      "name": "system_libhwbinder",
+      "path": "system/libhwbinder",
+      "url": "https://github.com/LineageOS/android_system_libhwbinder",
+      "base": "8c0b7c022e68d5df302c4b90959824572245f387",
+      "patches": "lineage-15.1/patches/system_libhwbinder",
+      "count": 1
+    },
+    {
+      "name": "vendor_lineage",
+      "path": "vendor/lineage",
+      "url": "https://github.com/LineageOS/android_vendor_lineage",
+      "base": "921feb7d99058da0ef17a5c2361fa91a6b87b488",
+      "patches": "lineage-15.1/patches/vendor_lineage",
+      "count": 1
+    }
+  ]
+}

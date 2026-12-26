@@ -1,0 +1,26 @@
+From 6243e7671a48df124099902e3b9bc959976c8fa3 Mon Sep 17 00:00:00 2001
+From: Android Builder <builder@localhost>
+Date: Sun, 20 Dec 2026 13:33:55 +0300
+Subject: [PATCH 09/28] gtexslte: remove emulator-oriented full.mk inherit to
+ disable forced Treble
+
+---
+ device_gtexslte.mk | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/device_gtexslte.mk b/device_gtexslte.mk
+index 1d1f70a..9c9e4bb 100644
+--- a/device_gtexslte.mk
++++ b/device_gtexslte.mk
+@@ -78,8 +78,6 @@ PRODUCT_COPY_FILES += \
+ 	device/samsung/gtexslte/audio/codec_pga.xml:system/etc/codec_pga.xml \
+ 	device/samsung/gtexslte/audio/tiny_hw.xml:system/etc/tiny_hw.xml \
+ 
+-$(call inherit-product, build/target/product/full.mk)
+-
+ PRODUCT_BUILD_PROP_OVERRIDES += BUILD_UTC_DATE=0
+ 
+ # Prebuilt kl keymaps
+-- 
+2.53.0
+

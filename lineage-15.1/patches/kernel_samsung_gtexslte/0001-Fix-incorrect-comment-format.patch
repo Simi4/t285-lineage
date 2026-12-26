@@ -1,0 +1,26 @@
+From 5f36ca3831c9d68532f374a79a9f019de452d6b4 Mon Sep 17 00:00:00 2001
+From: Joseph Dayo <joseph.dayo@gmail.com>
+Date: Thu, 31 Aug 2017 16:38:39 +0800
+Subject: [PATCH 01/72] Fix incorrect comment format
+
+(cherry picked from commit c45e6f29eeb5dc14c2f73c186c670608e274682e)
+(cherry picked from commit dfd2ed6174d5fb5bc8df4e672b8da42d47e27ed8)
+---
+ arch/arm/include/asm/cache.h | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/arch/arm/include/asm/cache.h b/arch/arm/include/asm/cache.h
+index d4c4023f8..60ce2a99c 100644
+--- a/arch/arm/include/asm/cache.h
++++ b/arch/arm/include/asm/cache.h
+@@ -31,7 +31,6 @@
+ 
+ 
+  /*
+-/*
+  * Memory returned by kmalloc() may be used for DMA, so we must make
+  * sure that all such allocations are cache aligned. Otherwise,
+  * unrelated code may cause parts of the buffer to be read into the
+-- 
+2.53.0
+
