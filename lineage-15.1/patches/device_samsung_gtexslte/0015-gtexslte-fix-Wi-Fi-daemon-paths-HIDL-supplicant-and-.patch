@@ -1,7 +1,7 @@
 From 71ea94ef603f04f518fda1a495c17c28c2222092 Mon Sep 17 00:00:00 2001
 From: Port <port@localhost>
 Date: Sun, 20 Dec 2026 21:31:03 +0300
-Subject: [PATCH 15/28] gtexslte: fix Wi-Fi daemon paths, HIDL supplicant and
+Subject: [PATCH 15/29] gtexslte: fix Wi-Fi daemon paths, HIDL supplicant and
  firmware symlink for 8.1
 
 ---

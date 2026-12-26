@@ -7,9 +7,9 @@ model; not the Wi-Fi-only SM-T280). It starts from the smt285 / jedld device tre
 > **Status: beta.** Built and tested on one SM-T285 (EUR, bootloader T285XXS0ARJ2).
 > Not yet confirmed: **SIM / LTE / calls**, GPS fix, and the final `orig-kernel` fallback package.
 
-## New in this fork: LineageOS 15.1 (Android 8.1) — v30
+## New in this fork: LineageOS 15.1 (Android 8.1) — v31
 
-Alongside the LineageOS 14.1 kit below, this fork documents our experimental **LineageOS 15.1 (Android 8.1 Oreo)** build **v30** for the same **SM-T285 (`gtexslte`)** — featuring a zero-copy direct display scanout path, tuned interactive governor and VNSWAP swap.
+Alongside the LineageOS 14.1 kit below, this fork documents our experimental **LineageOS 15.1 (Android 8.1 Oreo)** build **v31** for the same **SM-T285 (`gtexslte`)** — featuring a zero-copy direct display scanout path, **working back-camera preview and photo capture**, tuned interactive governor and VNSWAP swap.
 
 - Details, benchmarks, install instructions & source patch table: **[lineage-15.1/README.md](lineage-15.1/README.md)**
 - All source patches (kernel 3.10.107, device tree, gralloc/sprdfb, Wi-Fi HAL, build fixes): `lineage-15.1/patches/`

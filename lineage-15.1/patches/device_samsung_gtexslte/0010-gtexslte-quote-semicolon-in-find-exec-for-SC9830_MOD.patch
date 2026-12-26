@@ -1,7 +1,7 @@
 From b7d9b56ba620456cc82fcef73cfe3edb2e2fbf4e Mon Sep 17 00:00:00 2001
 From: Android Builder <builder@localhost>
 Date: Sun, 20 Dec 2026 13:54:22 +0300
-Subject: [PATCH 10/28] gtexslte: quote semicolon in find -exec for
+Subject: [PATCH 10/29] gtexslte: quote semicolon in find -exec for
  SC9830_MODULES
 
 ---

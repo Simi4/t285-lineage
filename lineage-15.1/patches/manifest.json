@@ -1,7 +1,7 @@
 {
   "branch": "lineage-15.1",
   "repo_init": "https://github.com/LineageOS/android.git",
-  "release": "v30",
+  "release": "v31",
   "kernel_version": "3.10.107",
   "notes": {},
   "repos": [
@@ -19,7 +19,7 @@
       "url": "https://github.com/smt285/device_samsung_gtexslte",
       "base": "041d21a87f9d30e435717d5d99df2e2f1cbf8c25",
       "patches": "lineage-15.1/patches/device_samsung_gtexslte",
-      "count": 28
+      "count": 29
     },
     {
       "name": "hardware_sprd",
@@ -35,7 +35,15 @@
       "url": "https://github.com/smt285/vendor_samsung_gtexslte",
       "base": "072f20caed4b26e596e3c0688bd1bddef3b2d8dd",
       "patches": "lineage-15.1/patches/vendor_samsung_gtexslte",
-      "count": 2
+      "count": 3
+    },
+    {
+      "name": "frameworks_av",
+      "path": "frameworks/av",
+      "url": "https://github.com/LineageOS/android_frameworks_av",
+      "base": "a7fa27a170d299fd177a30d2fe970295d68ed706",
+      "patches": "lineage-15.1/patches/frameworks_av",
+      "count": 1
     },
     {
       "name": "build_make",

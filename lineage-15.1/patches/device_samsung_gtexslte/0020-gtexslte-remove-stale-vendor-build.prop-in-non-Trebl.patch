@@ -1,7 +1,7 @@
 From 313b91b0ba28cd1a706787d3debf5214b95fdd9e Mon Sep 17 00:00:00 2001
 From: Port <port@localhost>
 Date: Sun, 20 Dec 2026 22:26:23 +0300
-Subject: [PATCH 20/28] gtexslte: remove stale vendor/build.prop in non-Treble
+Subject: [PATCH 20/29] gtexslte: remove stale vendor/build.prop in non-Treble
  layout
 
 ---

@@ -1,17 +1,18 @@
 # LineageOS 15.1 (Android 8.1) for the Galaxy Tab A 7.0 LTE 2016 — SM-T285 (`gtexslte`)
 
-Unofficial **LineageOS 15.1 (Android 8.1 Oreo)** port for the **SM-T285** (`gtexslte`), version **v30**.
+Unofficial **LineageOS 15.1 (Android 8.1 Oreo)** port for the **SM-T285** (`gtexslte`), version **v31**.
 Built on top of the smt285 `lineage-15.1` bring-up trees with heavy device-specific fixes, kernel/gralloc
-work and a custom **zero-copy display scanout** path.
+work, a custom **zero-copy display scanout** path and a **working Camera1 HAL** camera setup.
 
 > **Status: experimental / community preview.** Tested on one SM-T285 unit.
 > This is a separate line from the 14.1 builds in the parent directory of this repository.
 
 ## Download
 
-- Releases page: https://github.com/Simi4/t285-lineage/releases
-- Package for **v30**: `lineage-15.1-v30-gtexslte-nocheck.zip` (350,073,510 bytes ≈ 334 MiB)
-- MD5: `870d5cf783870df08a99e916971b19f0`
+- Releases page: https://github.com/Simi4/t285-lineage/releases (tag `lineage-15.1-v31`)
+- Package for **v31**: `lineage-15.1-v31-gtexslte-nocheck.zip` (350,289,614 bytes ≈ 334 MiB)
+- MD5: `6fd8493a774a1b68eefa309f55738e4b`
+- v30 (previous release, no camera fix): tag `lineage-15.1-v30`, MD5 `870d5cf783870df08a99e916971b19f0`
 - The `-nocheck` zip has the device assert removed from `updater-script` and OTA signature metadata removed,
   so TWRP 3.0.x installs it without signature/device checks.
 
@@ -21,13 +22,16 @@ work and a custom **zero-copy display scanout** path.
 - Display, touchscreen and hardware buttons (Back, Recents) — screen-off / keyguard wake verified
 - Wi-Fi (SC2341 / Marlin via patched `hardware/sprd` Wi-Fi HAL and HIDL `libwifi_hal`)
 - Audio playback (music, speaker) and AudioFX without crashes
+- **Cameras: both camera devices detected by the system; back camera (S5K4ECGX, ~5 MP) verified with live preview and full-resolution JPEG photo saving** (installed via the zip itself, no post-flash hacks)
 - USB / ADB
 
 ## Not tested / out of scope in this port
 
 - **LTE / modem / SIM / calls / SMS and Bluetooth** were **not tested** — the build was tuned for Wi-Fi use.
-- Camera, GPS and sensors are **not verified** on 15.1 v30 (the 14.1 `camfix` binary patch is not part of
-  this tree's tested scope here).
+- Camera video recording, front-camera switching in the stock `Camera2` app and other camera sensors
+  modes beyond live preview / still photo are not verified.
+- **GPS** is untested and its HAL currently fails to load (`gps.default.so` references missing legacy symbol
+  `androidGetTid`). Sensors/accelerometer are not part of the verified list above.
 
 ## Highlights of v30
 
@@ -80,14 +84,28 @@ Measured before → after on the same scroll benchmark (Settings app list, `inte
   on this port and does not block boot.
 - `userdebug` build, build number `15`.
 
+### 4. Working camera (new in v31)
+
+The stock prebuilt Spreadtrum `camera.sc8830.so` is a Camera1 HAL blob that was never wired up in the 15.1
+device tree. v31 integrates it end-to-end:
+
+- Uses LineageOS's legacy Camera1 passthrough stack: `android.hardware.camera.provider@2.4-impl-legacy` and
+  `camera.device@1.0-impl-legacy` (module names fixed from old `.legacy` entries in `PRODUCT_PACKAGES`),
+  with an `android.hardware.camera.provider` 2.4 `passthrough` entry for `legacy/0` in VINTF `manifest.xml`.
+- Applies the known binary `camfix` patch to `camera.sc8830.so` (7 Thumb `ldr` instructions moving gralloc
+  `private_handle_t` `base` offset from 32 to 48 to match our `hardware/sprd` gralloc layout).
+- Adds a tiny `libatomicshim.so` (prebuilt in `device/.../libs/prebuilt`, source alongside) exporting legacy
+  `android_atomic_*` symbols (`__atomic` builtins) needed by `libmemoryheapion.so` but removed from Oreo's
+  `libcutils.so`, preloaded into `cameraserver` via `setenv LD_PRELOAD` in `cameraserver.rc`.
+
 ## Installation (TWRP)
 
 1. Charge the battery and back up your files. Have **TWRP** installed (e.g. via Odin or Heimdall).
-2. Boot into TWRP and copy `lineage-15.1-v30-gtexslte-nocheck.zip` to internal storage (MTP or
+2. Boot into TWRP and copy `lineage-15.1-v31-gtexslte-nocheck.zip` to internal storage (MTP or
    `adb push`; a microSD card is not required).
 3. In **Wipe → Advanced Wipe** select **Data, Cache, Dalvik**.
    Do **not** run *Format Data* unless you want to erase files in internal storage.
-4. **Install** → select `lineage-15.1-v30-gtexslte-nocheck.zip` → swipe to confirm.
+4. **Install** → select `lineage-15.1-v31-gtexslte-nocheck.zip` → swipe to confirm.
    (If TWRP prints `E:unknown command [log]` — that is a harmless TWRP 3.0 script quirk; the script finishes
    with `script succeeded: result was [1.000000]`.)
 5. Reboot to System. First boot takes a couple of minutes.
@@ -95,13 +113,20 @@ Measured before → after on the same scroll benchmark (Settings app list, `inte
 **GApps:** not included. If you want Google apps, flash an **ARM / Android 8.1 / pico or nano** package
 in TWRP before the first boot of the ROM. Keep in mind the tablet only has **1 GB RAM**.
 
+**Updating from v30:** tested via TWRP directly over v30 **without wiping Data** (same build keys). If you
+notice odd behavior, wipe Cache and Dalvik in TWRP.
+
 Coming from LineageOS 14.1, stock, or another ROM requires a full data wipe. To return to 14.1 / stock,
 flash your previous build via TWRP or stock firmware via Odin.
 
+> First camera app launch: Android shows runtime permission dialogs (camera / location). Preview may stay
+> black or paused until you answer them — grant permissions and let the app reopen.
+
 ## Source code & patches
 
-This repository carries **all source modifications** of this build as `git format-patch` series under
-`lineage-15.1/patches/` (GPL kernel source included). No extra GitHub forks are needed to rebuild it.
+This repository carries **all source modifications** of this build (v31, verified applied byte-for-byte)
+as `git format-patch --binary` series under `lineage-15.1/patches/` (GPL kernel source included). No extra
+GitHub forks are needed to rebuild it.
 
 Base branches are LineageOS `lineage-15.1` plus `smt285` device/kernel/hardware branches:
 

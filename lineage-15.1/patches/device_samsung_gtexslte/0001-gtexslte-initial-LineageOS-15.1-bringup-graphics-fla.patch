@@ -1,7 +1,7 @@
 From 3ba432c0adde4906cd7bb004ebf9972abb412b02 Mon Sep 17 00:00:00 2001
 From: Android Builder <builder@localhost>
 Date: Sun, 20 Dec 2026 11:38:07 +0300
-Subject: [PATCH 01/28] gtexslte: initial LineageOS 15.1 bringup (graphics
+Subject: [PATCH 01/29] gtexslte: initial LineageOS 15.1 bringup (graphics
  flags, mali module, wifi packages)
 
 ---

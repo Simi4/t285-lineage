@@ -1,7 +1,7 @@
 From 92984685e9456db86e5aa2399c4e7d582706c699 Mon Sep 17 00:00:00 2001
 From: Port <port@localhost>
 Date: Sun, 20 Dec 2026 17:44:51 +0300
-Subject: [PATCH 13/28] gtexslte: switch to 3.10.107 kernel with GCC 4.9, mali
+Subject: [PATCH 13/29] gtexslte: switch to 3.10.107 kernel with GCC 4.9, mali
  built-in
 
 ---

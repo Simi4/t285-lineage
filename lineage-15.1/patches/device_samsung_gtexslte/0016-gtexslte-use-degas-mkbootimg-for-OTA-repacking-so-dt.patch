@@ -1,7 +1,7 @@
 From 4faf6d186c37b7518a7bc77b016dcc34d1f7b762 Mon Sep 17 00:00:00 2001
 From: Port <port@localhost>
 Date: Sun, 20 Dec 2026 21:42:38 +0300
-Subject: [PATCH 16/28] gtexslte: use degas-mkbootimg for OTA repacking so dt
+Subject: [PATCH 16/29] gtexslte: use degas-mkbootimg for OTA repacking so dt
  and signature are preserved
 
 ---

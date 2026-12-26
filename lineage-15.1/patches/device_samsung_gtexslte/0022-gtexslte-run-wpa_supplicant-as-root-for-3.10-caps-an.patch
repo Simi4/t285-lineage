@@ -1,7 +1,7 @@
 From 755b429e242187749b8565ba25996cee20cff450 Mon Sep 17 00:00:00 2001
 From: Port <port@localhost>
 Date: Sun, 20 Dec 2026 23:13:19 +0300
-Subject: [PATCH 22/28] gtexslte: run wpa_supplicant as root for 3.10 caps and
+Subject: [PATCH 22/29] gtexslte: run wpa_supplicant as root for 3.10 caps and
  disable BT by default
 
 ---

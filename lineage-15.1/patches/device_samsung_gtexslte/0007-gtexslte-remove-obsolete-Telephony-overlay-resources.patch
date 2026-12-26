@@ -1,7 +1,7 @@
 From 201f45823b43332c57231b0c8daa28a936d8865f Mon Sep 17 00:00:00 2001
 From: Android Builder <builder@localhost>
 Date: Sun, 20 Dec 2026 13:11:52 +0300
-Subject: [PATCH 07/28] gtexslte: remove obsolete Telephony overlay resources
+Subject: [PATCH 07/29] gtexslte: remove obsolete Telephony overlay resources
  for 15.1
 
 ---

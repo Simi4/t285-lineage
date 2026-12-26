@@ -1,7 +1,7 @@
 From 72dc5f9f1e1fcc9db1b56a81d169621f75e9f869 Mon Sep 17 00:00:00 2001
 From: Android Builder <builder@localhost>
 Date: Sun, 20 Dec 2026 12:08:23 +0300
-Subject: [PATCH 05/28] gtexslte: keep BOARD_PROVIDES_LIBRIL to disable AOSP
+Subject: [PATCH 05/29] gtexslte: keep BOARD_PROVIDES_LIBRIL to disable AOSP
  libril
 
 ---

@@ -1,7 +1,7 @@
 From f73725b67113b582ba8672e38e754127dcfc52b9 Mon Sep 17 00:00:00 2001
 From: Port <port@localhost>
 Date: Sun, 20 Dec 2026 21:44:05 +0300
-Subject: [PATCH 17/28] gtexslte: set BOARD_CUSTOM_BOOTIMG to keep
+Subject: [PATCH 17/29] gtexslte: set BOARD_CUSTOM_BOOTIMG to keep
  degas-mkbootimg images in OTA zip
 
 ---

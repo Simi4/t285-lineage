@@ -1,7 +1,7 @@
 From e6d7bdaf540c45f6634b363c4d57924e94428254 Mon Sep 17 00:00:00 2001
 From: Android Builder <builder@localhost>
 Date: Sun, 20 Dec 2026 11:39:44 +0300
-Subject: [PATCH 02/28] gtexslte: boot in SELinux permissive mode for bringup
+Subject: [PATCH 02/29] gtexslte: boot in SELinux permissive mode for bringup
 
 ---
  BoardConfig.mk | 2 +-
